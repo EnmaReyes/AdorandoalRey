@@ -21,6 +21,8 @@ const DB_URL = process.env.NODE_ENV === "production" && process.env.DB_URL;
 
 const DB_DIALECT = process.env.NODE_ENV === "production" ? "mysql" : "postgres";
 
+const JWT_SECRET = process.env.JWT_SECRET || "jwtkey";
+
 const EMAIL_USER = "adorandoalreyconyasmira@gmail.com";
 const EMAIL_PASS = "pzxe vcbg xknn nock";
 
@@ -33,6 +35,7 @@ module.exports = {
   DB_PORT,
   DB_URL,
   DB_DIALECT,
+  JWT_SECRET,
   EMAIL_USER,
   EMAIL_PASS
 };

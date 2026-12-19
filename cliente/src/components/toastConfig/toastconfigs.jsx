@@ -1,4 +1,3 @@
-import React from "react";
 import { Bounce, Slide } from "react-toastify";
 import Swal from "sweetalert2";
 import "react-toastify/dist/ReactToastify.css";

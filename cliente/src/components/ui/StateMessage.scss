@@ -1,0 +1,53 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+@use "../../styles/breakpoints" as *;
+@mixin polka($size, $dot, $base, $accent) {
+  background: $base;
+  background-image: radial-gradient($accent $dot, transparent 0);
+  background-size: $size $size;
+  background-position: 0 -2.5px;
+}
+
+.state-message {
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: #2c3e50;
+}
+.state-message h2 {
+  margin: 0;
+  font-family: "Montserrat", sans-serif;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: #285480;
+}
+.state-message p {
+  margin: 0;
+  max-width: 520px;
+  font-family: "Open Sans", sans-serif;
+  color: #5d6d7e;
+}
+.state-message--error h2 {
+  color: #c0392b;
+}
+.state-message__retry {
+  margin-top: 0.4rem;
+  padding: 0.6rem 1.4rem;
+  border: none;
+  border-radius: 8px;
+  background: #285480;
+  color: #fff;
+  font-family: "Open Sans", sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.state-message__retry:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}

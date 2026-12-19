@@ -1,8 +1,29 @@
-import React from "react";
 import logo2 from "../assets/logoblanco.png";
-import { Link } from "react-router-dom";
 import "./Footer.scss";
 import podimoIcon from "../assets/podimoIcon.png";
+
+const SOCIAL_LINKS = [
+  {
+    href: "https://www.facebook.com/Adorandoalrey365/",
+    label: "Facebook",
+    icon: "fab fa-facebook-f icon",
+  },
+  {
+    href: "https://www.youtube.com/@adorandoalreyconyasmira1736",
+    label: "YouTube",
+    icon: "fab fa-youtube icon",
+  },
+  {
+    href: "https://www.instagram.com/adorandoal_rey/",
+    label: "Instagram",
+    icon: "fab fa-instagram icon",
+  },
+  {
+    href: "https://open.spotify.com/show/27rB0iFIKYLERvJYfCCRc3",
+    label: "Spotify",
+    icon: "fab fa-spotify icon",
+  },
+];
 
 const Footer = () => {
   return (
@@ -16,52 +37,26 @@ const Footer = () => {
           <h2>SIGUENOS</h2>
           <div className="icon">
             <ul>
-              <li>
-                <a
-                  href="https://www.facebook.com/Adorandoalrey365/"
-                  target="blanket"
-                >
-                  <i class="fab fa-facebook-f icon"></i>
-                </a>
-              </li>
-              <li>
-                <a href="#" target="blanket">
-                  <i class="fab fa-twitter icon"></i>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.youtube.com/@adorandoalreyconyasmira1736"
-                  target="blanket"
-                >
-                  <i class="fab fa-youtube icon"></i>
-                </a>
-              </li>
-              <li>
-                <a href="#" target="blanket">
-                  <i class="fab fa-google icon"></i>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.instagram.com/adorandoal_rey/"
-                  target="blanket"
-                >
-                  <i class="fab fa-instagram icon"></i>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://open.spotify.com/show/27rB0iFIKYLERvJYfCCRc3"
-                  target="blanket"
-                >
-                  <i class="fab fa-spotify icon"></i>
-                </a>
-              </li>
+              {SOCIAL_LINKS.map(({ href, label, icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                  >
+                    <i className={icon}></i>
+                  </a>
+                </li>
+              ))}
               <li>
                 <a
                   href="https://podimo.es/adorandoalreyconyasmira"
                   target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Podimo"
+                  title="Podimo"
                 >
                   <img
                     src={podimoIcon}

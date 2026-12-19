@@ -1,0 +1,28 @@
+@use "./variables" as *;
+
+@mixin transition($property: all, $duration: 0.3s) {
+  transition: $property $duration cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@mixin shadow-soft {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+@mixin shadow-medium {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+@mixin shadow-hover {
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.16);
+}
+
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin focus-ring($color: $titulos) {
+  outline: 2px solid $color;
+  outline-offset: 2px;
+}

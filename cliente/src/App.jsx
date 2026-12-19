@@ -4,10 +4,9 @@ import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 import { Loading } from "./components/Loading/Loading.jsx";
 import NavBar from "./components/NavBar";
 import Footer from "./components/Footer";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import "./App.css";
 import ScrollToTop from "./components/ScrollToTop";
+import RequireAuth from "./components/auth/RequireAuth.jsx";
+import RequireAdmin from "./components/auth/RequireAdmin.jsx";
 
 // Carga diferida por ruta para reducir el bundle inicial
 const Register = lazy(() => import("./pages/Register"));
@@ -30,7 +29,6 @@ const Layout = () => {
   return (
     <>
       <ScrollToTop />
-      <ToastContainer />
       <NavBar />
       <Outlet />
       <Footer />
@@ -48,7 +46,9 @@ const router = createBrowserRouter([
       },
       {
         path: "/write",
-        element: withSuspense(Write),
+        element: (
+          <RequireAdmin>{withSuspense(Write)}</RequireAdmin>
+        ),
       },
       {
         path: "/post/:id",
@@ -56,7 +56,9 @@ const router = createBrowserRouter([
       },
       {
         path: "/edit",
-        element: withSuspense(EditUser),
+        element: (
+          <RequireAuth>{withSuspense(EditUser)}</RequireAuth>
+        ),
       },
       {
         path: "/blogs",

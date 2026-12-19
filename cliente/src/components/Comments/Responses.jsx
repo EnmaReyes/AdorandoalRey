@@ -1,38 +1,34 @@
-import React, { useContext, useState } from "react";
+import { useState } from "react";
 import "./Responses.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPaperPlane } from "@fortawesome/free-solid-svg-icons";
-import axios from "axios";
-import { AuthContext } from "../../context/authContext";
-import { toastComments } from "../toastConfig/toastconfigs";
+import { toastComments } from "../toastConfig/toastconfigs.jsx";
 import { toast } from "react-toastify";
-import { API_URL } from "../../config";
+import { usePosts } from "../../context/postsContext.js";
+import { getApiErrorMessage } from "../../lib/normalize.js";
 
-
-const URL = API_URL;
-
-const Responses = ({ postId, selectedCommentId, setComments, comments }) => {
+const Responses = ({ postId, selectedCommentId }) => {
+  const { addReply } = usePosts();
   const [commentText, setCommentText] = useState("");
-  const { currentUser } = useContext(AuthContext);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const submitReplies = async (e) => {
     e.preventDefault();
+
+    if (!commentText.trim() || isSubmitting) return;
+
     try {
-      // Enviar el nuevo comentario
-      await axios.post(
-        `${URL}/api/posts/${postId}/response`,
-        { commentid: selectedCommentId, text: commentText },
-        { withCredentials: true }
-      );
-      toast.success(
-        "Enviado Correctamente",
-        toastComments // estilo del toast
-      );
-      const res = await axios.get(`${URL}/api/posts/${postId}`);
-      setComments(res.data.comments);
+      setIsSubmitting(true);
+      await addReply(postId, selectedCommentId, commentText);
+      toast.success("Enviado Correctamente", toastComments);
       setCommentText("");
     } catch (error) {
-      console.log("El comentario no se envió " + error);
+      toast.error(
+        getApiErrorMessage(error, "No se pudo enviar la respuesta."),
+        toastComments,
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -48,9 +44,14 @@ const Responses = ({ postId, selectedCommentId, setComments, comments }) => {
           />
           <div className="barra-inferior-replies">
             <button
+              type="button"
               onClick={submitReplies}
-              disabled={!commentText.trim()}
-              className={commentText.trim() ? "button-replies" : "disabled"}
+              disabled={!commentText.trim() || isSubmitting}
+              className={
+                commentText.trim() && !isSubmitting
+                  ? "button-replies"
+                  : "disabled"
+              }
             >
               <FontAwesomeIcon icon={faPaperPlane} />
             </button>

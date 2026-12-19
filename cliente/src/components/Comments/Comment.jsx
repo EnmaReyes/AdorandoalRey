@@ -1,7 +1,6 @@
-import React, { useContext, useEffect, useState } from "react";
-import { AuthContext } from "../../context/authContext";
-import { Link, useLocation } from "react-router-dom";
-import axios from "axios";
+import { useState } from "react";
+import { useAuth } from "../../context/userContext.js";
+import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPaperPlane,
@@ -11,104 +10,79 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { parseISO, formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
-import Responses from "./Responses";
+import Responses from "./Responses.jsx";
 import "./Comment.scss";
 import { toast } from "react-toastify";
-import { toastComments } from "../toastConfig/toastconfigs";
-import { API_URL } from "../../config";
+import { toastComments } from "../toastConfig/toastconfigs.jsx";
+import { usePosts } from "../../context/postsContext.js";
+import { getApiErrorMessage } from "../../lib/normalize.js";
+import CommentsSkeleton from "../ui/CommentsSkeleton.jsx";
 
-
-const URL = API_URL;
-
-const Comment = ({ setShowCommentField, showCommentField }) => {
-  const [comments, setComments] = useState([]);
-  const { currentUser, login } = useContext(AuthContext);
+const Comment = ({ postId, showCommentField }) => {
+  const { user: currentUser } = useAuth();
+  const {
+    postsById,
+    posts,
+    postStatus,
+    addComment,
+    deleteComment,
+    deleteReply,
+  } = usePosts();
   const [commentText, setCommentText] = useState("");
-  const location = useLocation();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [openViewRes, setOpenViewRes] = useState(false);
-  const [selectedCommentId, setSelectedCommentId] = useState();
-  const [repliesData, setRepliesData] = useState();
-  const postId = location.pathname.split("/")[2];
+  const [selectedCommentId, setSelectedCommentId] = useState(null);
+
+  const post = postsById[postId] ?? posts.find((item) => item.id === postId);
+  const comments = post?.comments ?? [];
+  const isLoadingComments =
+    comments.length === 0 &&
+    ["idle", "loading"].includes(postStatus[postId] ?? "idle");
 
   //! post comments \\
   const submitComment = async (e) => {
     e.preventDefault();
+
+    if (!commentText.trim() || isSubmitting) return;
+
     try {
-      await axios.post(
-        `${URL}/api/posts/${postId}`,
-        { postId, text: commentText },
-        { withCredentials: true }
-      );
-      toast.success(
-        "Enviado Correctamente",
-        toastComments // estilo del toast
-      );
-      const res = await axios.get(`${URL}/api/posts/${postId}`);
-      setComments(res.data.comments);
+      setIsSubmitting(true);
+      await addComment(postId, commentText);
+      toast.success("Enviado Correctamente", toastComments);
       setCommentText("");
     } catch (error) {
-      toast.error(`Ocurrrio un error ${error.message}`, toastComments);
-      console.log("El comentario no se envió " + error);
+      toast.error(
+        getApiErrorMessage(error, "No se pudo enviar el comentario."),
+        toastComments,
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
-
-  //! get comments \\
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await axios.get(`${URL}/api/posts/${postId}`);
-        setComments(res.data.comments);
-        setRepliesData(res.data.comments.map((r) => r.replies));
-      } catch (err) {
-        console.log(err);
-      }
-    };
-    fetchData();
-  }, [location, postId]);
 
   //! delete comments\\
   const handleDelete = async (commentId) => {
     try {
-      await axios.delete(`${URL}/api/posts/${postId}/${commentId}`, {
-        withCredentials: true,
-      });
-      toast.success(
-        "Eliminado con Exito",
-        toastComments // estilo del toast
-      );
-      setComments((prevComments) =>
-        prevComments.filter((comment) => comment.id !== commentId)
-      );
+      await deleteComment(postId, commentId);
+      toast.success("Eliminado con Exito", toastComments);
     } catch (error) {
-      toast.error(`Ocurrrio un error ${error.message}`, toastComments);
-      console.log(error);
+      toast.error(
+        getApiErrorMessage(error, "No se pudo eliminar el comentario."),
+        toastComments,
+      );
     }
   };
 
   //! delete repley\\
   const handleRepleyDelete = async (replyID) => {
     try {
-      await axios.delete(`${URL}/api/posts/${postId}/response/${replyID}`, {
-        withCredentials: true,
-      });
-      toast.success(
-        "Eliminado con Exito",
-        toastComments // estilo del toast
-      );
-      setComments((prevComments) => {
-        return prevComments.map((comment) => {
-          if (comment.replies && comment.replies.length > 0) {
-            return {
-              ...comment,
-              replies: comment.replies.filter((reply) => reply.id !== replyID),
-            };
-          } else {
-            return comment;
-          }
-        });
-      });
+      await deleteReply(postId, replyID);
+      toast.success("Eliminado con Exito", toastComments);
     } catch (error) {
-      console.log(error);
+      toast.error(
+        getApiErrorMessage(error, "No se pudo eliminar la respuesta."),
+        toastComments,
+      );
     }
   };
 
@@ -121,9 +95,17 @@ const Comment = ({ setShowCommentField, showCommentField }) => {
     <div>
       {showCommentField && (
         <div className="commentContainer">
+          {isLoadingComments && <CommentsSkeleton />}
+
+          {!isLoadingComments && comments.length === 0 && (
+            <p className="comment-empty">
+              Todavía no hay comentarios. ¡Sé el primero en participar!
+            </p>
+          )}
+
           {comments.map((comment) => (
-            <div>
-              <div key={comment?.id} className="commentsbox">
+            <div key={comment?.id}>
+              <div className="commentsbox">
                 <div className="user">
                   {comment.commenter?.image ? (
                     <img
@@ -138,10 +120,11 @@ const Comment = ({ setShowCommentField, showCommentField }) => {
                   <div className="data-box">
                     <p className="name">{comment.commenter?.username}</p>
                     <p className="estado">
-                      {formatDistanceToNow(parseISO(comment.updatedAt), {
-                        addSuffix: true,
-                        locale: es,
-                      })}
+                      {comment.updatedAt &&
+                        formatDistanceToNow(parseISO(comment.updatedAt), {
+                          addSuffix: true,
+                          locale: es,
+                        })}
                     </p>
                   </div>
                   <div className="comments">
@@ -168,13 +151,11 @@ const Comment = ({ setShowCommentField, showCommentField }) => {
                   </div>
                 </div>
               </div>
-              {
-                //! Respuestas de Comentarios
-              }
+
               {openViewRes &&
                 comment.id === selectedCommentId &&
-                comment.replies.map((reply) => (
-                  <div>
+                (comment.replies || []).map((reply) => (
+                  <div key={reply.id}>
                     <div className="replies">
                       <div className="user-replies">
                         {reply.userComments?.image ? (
@@ -221,8 +202,6 @@ const Comment = ({ setShowCommentField, showCommentField }) => {
                   <Responses
                     postId={postId}
                     selectedCommentId={selectedCommentId}
-                    setComments={setComments}
-                    comments={comments}
                   />
                 </div>
               )}
@@ -238,9 +217,12 @@ const Comment = ({ setShowCommentField, showCommentField }) => {
               />
               <div className="barra-inferior">
                 <button
+                  type="button"
                   onClick={submitComment}
-                  disabled={!commentText.trim()}
-                  className={commentText.trim() ? "button" : "disabled"}
+                  disabled={!commentText.trim() || isSubmitting}
+                  className={
+                    commentText.trim() && !isSubmitting ? "button" : "disabled"
+                  }
                 >
                   <FontAwesomeIcon icon={faPaperPlane} />
                 </button>
@@ -249,7 +231,7 @@ const Comment = ({ setShowCommentField, showCommentField }) => {
           ) : (
             <div className="login">
               <span>Para comentar debes</span>
-              <Link to="/login" className="link" onClick={login}>
+              <Link to="/login" className="link">
                 <b>Iniciar sesión</b>
               </Link>
             </div>

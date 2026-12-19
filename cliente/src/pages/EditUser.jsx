@@ -1,118 +1,169 @@
-import axios from "axios";
-import React, { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FaImage, FaUser } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import "./EditUser.scss";
 import gbEdit from "../assets/background/bg-editing.jfif";
-import { AuthContext } from "../context/authContext";
+import { useAuth } from "../context/userContext.js";
+import { getCurrentUser } from "../api/users.js";
+import { isCanceledError } from "../api/client.js";
 import { UploadUserImg } from "../firebase/config.js";
 import {
   notify,
   toastpromise,
 } from "../components/toastConfig/toastconfigs.jsx";
 import { toast } from "react-toastify";
-import { API_URL } from "../config.js";
+import { getApiErrorMessage } from "../lib/normalize.js";
+import ButtonLoader from "../components/ui/ButtonLoader.jsx";
+import StateMessage from "../components/ui/StateMessage.jsx";
 
-const URL = API_URL;
+const EMPTY_FORM = {
+  username: "",
+  email: "",
+  name: "",
+  lastName: "",
+  image: "",
+};
 
 const EditUser = () => {
-  const { refreshUserData } = useContext(AuthContext);
+  const { updateUser } = useAuth();
   const navigate = useNavigate();
   const [userImg, setUserImg] = useState(null);
-  const [state, setState] = useState({});
-  const [originalValues, setOriginalValues] = useState({});
-  const [formData, setFormData] = useState({
-    username: "",
-    email: "",
-    name: "",
-    lastName: "",
-    image: "",
-  });
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [originalValues, setOriginalValues] = useState(EMPTY_FORM);
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   //! Obtener datos del usuario
   useEffect(() => {
+    let active = true;
+
     const fetchData = async () => {
+      setIsLoading(true);
+      setLoadError(null);
+
       try {
-        const res = await axios.get(`${URL}/api/user/edit/`, {
-          withCredentials: true,
-        });
-        setState(res.data);
-        setOriginalValues(res.data);
-        setFormData({
-          username: res.data.username,
-          email: res.data.email,
-          name: res.data.name,
-          lastName: res.data.lastName,
-          image: res.data.image,
-        });
+        const currentUser = await getCurrentUser();
+        if (!active) return;
+
+        const values = {
+          username: currentUser?.username ?? "",
+          email: currentUser?.email ?? "",
+          name: currentUser?.name ?? "",
+          lastName: currentUser?.lastName ?? "",
+          image: currentUser?.image ?? "",
+        };
+
+        setOriginalValues(values);
+        setFormData(values);
       } catch (err) {
-        console.log(err);
+        if (!active || isCanceledError(err)) return;
+        setLoadError(
+          getApiErrorMessage(err, "No se pudo cargar tu perfil."),
+        );
+      } finally {
+        if (active) setIsLoading(false);
       }
     };
+
     fetchData();
-  }, []);
+
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  // Vista previa de la nueva imagen con revocación de object URL
+  useEffect(() => {
+    if (!(userImg instanceof File)) {
+      setPreviewUrl(null);
+      return undefined;
+    }
+
+    const globalURL = window.URL || window.webkitURL;
+    if (!globalURL?.createObjectURL) {
+      setPreviewUrl(null);
+      return undefined;
+    }
+
+    const objectUrl = globalURL.createObjectURL(userImg);
+    setPreviewUrl(objectUrl);
+
+    return () => {
+      globalURL.revokeObjectURL(objectUrl);
+    };
+  }, [userImg]);
 
   //* Manejar selección de imagen
   const handleFileChange = (e) => {
-    const selectedFile = e.target.files[0];
-    if (selectedFile) {
-      setUserImg(selectedFile);
-    }
+    const selectedFile = e.target.files?.[0];
+    setUserImg(selectedFile instanceof File ? selectedFile : null);
   };
 
   //* Restaurar valores originales
   const handleDelete = () => {
     setUserImg(null);
-    setFormData({
-      ...originalValues,
-    });
+    setFormData({ ...originalValues });
   };
 
   //* Manejar la actualización de datos del usuario
   const handleClick = async () => {
+    if (isSubmitting) return;
+
     try {
+      setIsSubmitting(true);
       let imgUrl = formData.image;
 
-      // Si se selecciona una nueva imagen, se sube y se actualiza la URL
-      if (userImg && userImg !== formData.image) {
+      if (userImg instanceof File) {
         imgUrl = await UploadUserImg(userImg);
       }
 
-      // Realizar PUT solo si el usuario tiene datos en el estado
-      if (state) {
-        const promise = axios.put(
-          `${URL}/api/user/edit/`,
-          {
-            image: userImg ? imgUrl : formData.image, // Si no se cambia la imagen, mantener la original
-            email: formData.email,
-            name: formData.name,
-            lastName: formData.lastName,
-          },
-          { withCredentials: true },
-        );
+      const result = await updateUser({
+        image: imgUrl,
+        email: formData.email,
+        name: formData.name,
+        lastName: formData.lastName,
+      });
 
-        //! Notificación de éxito
-        toast.promise(
-          promise,
-          {
-            pending: "Haciendo cambios...",
-            success: "Cambios exitosos",
-            error: "Error al actualizar los datos",
-          },
-          toastpromise, // estilo
-        );
-
-        await promise;
-        refreshUserData();
-        navigate("/");
-      } else {
-        toast.error("Ocurrió un error", toastpromise);
-        console.error("Error: El estado es nulo o indefinido.");
-      }
+      toast.success(result?.message || "Cambios exitosos", toastpromise);
+      navigate("/");
     } catch (err) {
-      console.log("Error al realizar la solicitud:", err);
+      toast.error(
+        getApiErrorMessage(err, "Error al actualizar los datos"),
+        toastpromise,
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="contenedor">
+        <div className="edit-state">
+          <p>Cargando perfil...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="contenedor">
+        <div className="edit-state">
+          <StateMessage
+            title="No pudimos cargar tu perfil"
+            message={loadError}
+            onRetry={() => setReloadKey((previous) => previous + 1)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const imageSrc = previewUrl || formData.image;
 
   return (
     <div className="contenedor">
@@ -133,13 +184,9 @@ const EditUser = () => {
             </div>
 
             {/* Mostrar la imagen seleccionada o la imagen original */}
-            {userImg ? (
+            {imageSrc ? (
               <div className="preview-img">
-                <img src={window.URL.createObjectURL(userImg)} alt="User" />
-              </div>
-            ) : formData.image ? (
-              <div className="preview-img">
-                <img src={formData.image} alt="User" />
+                <img src={imageSrc} alt="User" />
               </div>
             ) : (
               <div className="preview-undifined">
@@ -167,6 +214,7 @@ const EditUser = () => {
                   name="username"
                   className="input-group__input"
                   value={formData.username}
+                  readOnly
                 />
                 <label htmlFor="username" className="input-group__label">
                   Usuario
@@ -233,17 +281,25 @@ const EditUser = () => {
           </div>
 
           <div className="buttons">
-            <span
+            <button
+              type="button"
               className="upload"
-              onClick={() =>
-                notify(handleClick, "¿Está seguro en actualizar sus datos?")
-              }
+              disabled={isSubmitting}
+              onClick={() => {
+                if (isSubmitting) return;
+                notify(handleClick, "¿Está seguro en actualizar sus datos?");
+              }}
             >
-              Actualizar
-            </span>
-            <span className="delete" onClick={handleDelete}>
+              {isSubmitting ? <ButtonLoader /> : "Actualizar"}
+            </button>
+            <button
+              type="button"
+              className="delete"
+              disabled={isSubmitting}
+              onClick={handleDelete}
+            >
               Reiniciar
-            </span>
+            </button>
           </div>
         </div>
       </div>

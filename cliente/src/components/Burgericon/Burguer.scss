@@ -1,3 +1,6 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+@use "../../styles/breakpoints" as *;
 .burger-premium {
   width: 48px;
   height: 48px;
@@ -8,20 +11,18 @@
   justify-content: center;
   gap: 6px;
   align-items: center;
-
-  /* ---- Glass / Neumorphism ---- */
+}
+/* ---- Glass / Neumorphism ---- */
+.burger-premium {
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(10px);
-
   box-shadow:
     4px 4px 8px rgba(0, 0, 0, 0.25),
     -4px -4px 8px rgba(255, 255, 255, 0.1),
     inset 1px 1px 2px rgba(255, 255, 255, 0.2),
     inset -1px -1px 2px rgba(0, 0, 0, 0.3);
-
   transition: all 0.35s ease;
 }
-
 .burger-premium span {
   width: 60%;
   height: 3px;
@@ -29,7 +30,6 @@
   border-radius: 4px;
   transition: 0.4s cubic-bezier(0.8, 0.5, 0.2, 1.4);
 }
-
 /* ----- Hover suave ----- */
 .burger-premium:hover {
   box-shadow:
@@ -38,16 +38,13 @@
     inset 1px 1px 3px rgba(255, 255, 255, 0.25),
     inset -1px -1px 3px rgba(0, 0, 0, 0.35);
 }
-
 /* ----- ANIMACIÓN X ----- */
 .burger-premium.open span:nth-child(1) {
   transform: translateY(9px) rotate(45deg);
 }
-
 .burger-premium.open span:nth-child(2) {
   opacity: 0;
 }
-
 .burger-premium.open span:nth-child(3) {
   transform: translateY(-9px) rotate(-45deg);
 }

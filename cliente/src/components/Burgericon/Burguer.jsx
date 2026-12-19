@@ -1,4 +1,3 @@
-import React from "react";
 import "./Burguer.scss";
 
 const Burguer = ({ handleClick, clicked }) => {

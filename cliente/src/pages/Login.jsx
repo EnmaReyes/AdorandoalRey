@@ -1,6 +1,6 @@
-import React, { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { AuthContext } from "../context/authContext";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/userContext.js";
 import logo from "../assets/logoblanco.png";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -8,6 +8,7 @@ import {
   faEye,
   faEyeSlash,
 } from "@fortawesome/free-solid-svg-icons";
+import { getApiErrorMessage } from "../lib/normalize.js";
 import "./Login.scss";
 
 const Login = () => {
@@ -18,15 +19,19 @@ const Login = () => {
   const [error, setError] = useState(null);
   const [focus, setFocus] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const { login } = useContext(AuthContext);
+  const location = useLocation();
+  const { login } = useAuth();
 
-  const handlechange = (e) => {
-    setInputs((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const handlechange = (event) => {
+    setInputs((prev) => ({ ...prev, [event.target.name]: event.target.value }));
   };
+
   const hadleFocus = () => {
     setFocus(true);
   };
+
   const handleBlur = () => {
     setFocus(false);
   };
@@ -34,22 +39,38 @@ const Login = () => {
   const togglePasswordVisibility = () => {
     setShowPassword((prevShowPassword) => !prevShowPassword);
   };
-  const handlesubmit = async (e) => {
-    e.preventDefault();
+
+  const handlesubmit = async (event) => {
+    event.preventDefault();
+
+    if (isSubmitting) return;
+
+    setError(null);
+    setIsSubmitting(true);
+
     try {
       await login(inputs);
-      navigate("/");
+      const from = location.state?.from?.pathname || "/";
+      navigate(from, { replace: true });
     } catch (err) {
-      setError(err.response.data);
+      setError(
+        getApiErrorMessage(
+          err,
+          "No se pudo iniciar sesión. Revisa tus datos.",
+        ),
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
   return (
     <div className="login-contain">
       <div className="login-box">
         <div className={`left ${focus ? "reduced-width" : ""}`}>
           <img src={logo} alt="Logo" />
           <Link className="inicio" to="/">
-            <button>
+            <button type="button">
               <FontAwesomeIcon icon={faArrowLeft} />
               <span> Inicio</span>
             </button>
@@ -58,7 +79,7 @@ const Login = () => {
         <div className="rigth">
           <div className="info">
             <h1>Iniciar Sesión</h1>
-            <form>
+            <form onSubmit={handlesubmit}>
               <input
                 required
                 type="text"
@@ -83,7 +104,9 @@ const Login = () => {
                   <FontAwesomeIcon icon={faEyeSlash} />
                 )}
               </a>
-              <button onClick={handlesubmit}>Ingresar</button>
+              <button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Ingresando..." : "Ingresar"}
+              </button>
               {error && <p className="error">{error}</p>}
               <span>
                 ¿No posees cuenta?{" "}

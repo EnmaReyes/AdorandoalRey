@@ -1,102 +1,102 @@
-$backGround: #d7dbe4;
-$titulos: #285480;
-$butonColor: #285480;
-$bGColor: #dee2f0;
-$parrafo: 'Open Sans',
-sans-serif;
-$titulo: 'Montserrat',
-sans-serif;
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+@use "../styles/breakpoints" as *;
+@mixin polka($size, $dot, $base, $accent) {
+  background: $base;
+  background-image: radial-gradient($accent $dot, transparent 0);
+  background-size: $size $size;
+  background-position: 0 -2.5px;
+}
 
 .menu {
-    flex: 2;
-    background-color: $backGround;
-
-    @media (max-width:768px) {
-        width: 100%;
-        z-index: 0;
-    }
-
-    h1 {
-        display: flex;
-        width: 100%;
-        margin: 5rem 0px 0px 2rem;
-        font-size: 25px;
-        font-family: $titulo;
-        color: #000;
-
-        @media (max-width: 768px) {
-            font-size: 25px;
-            margin: 1rem 0px 3rem 2rem;
-        }
-    }
-
-    .blogs {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        margin: 3rem 2rem;
-
-        @media (max-width: 768px) {
-            flex-direction: row;
-            justify-content: start;
-            overflow-x: scroll;
-            scroll-snap-type: x mandatory;
-            -webkit-overflow-scrolling: touch;
-            margin: 1rem;
-
-            .blog {
-                flex: 0 0 auto;
-                width: 70%;
-                margin-right: 1rem;
-                scroll-snap-align: start;
-
-            }
-        }
-
-        .blog {
-            margin-bottom: 2rem;
-            display: flex;
-            justify-content: center;
-            background: $backGround;
-
-            .post {
-                position: relative;
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-
-                img {
-                    width: 100%;
-                    object-fit: cover;
-                }
-
-                .hiden {
-                    position: absolute;
-                    top: -1.3rem;
-                    left: 0;
-                    width: 100%;
-                    height: 101%;
-                    background-color: rgba(0, 0, 0, 0.5);
-                    text-shadow: 0px 1px 20px rgb(255, 255, 255);
-                    font-family: $titulo;
-                    text-align: center;
-                    color: white;
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    opacity: 0;
-                    transition: opacity 0.3s ease-in-out;
-                }
-
-                &:hover .hiden {
-                    opacity: 1;
-                }
-            }
-
-            &:hover {
-                box-shadow: 2px 3px 7px 0px rgba(0, 0, 0, 0.80);
-            }
-        }
-    }
+  flex: 2;
+  background-color: $backGround;
+}
+@include breakpoint-down(md) {
+  .menu {
+    width: 100%;
+    z-index: 0;
+  }
+}
+.menu h1 {
+  display: flex;
+  width: 100%;
+  margin: 5rem 0px 0px 2rem;
+  font-size: 25px;
+  font-family: $titulo;
+  color: #000;
+}
+@include breakpoint-down(md) {
+  .menu h1 {
+    font-size: 25px;
+    margin: 1rem 0px 3rem 2rem;
+  }
+}
+.menu .menu-empty {
+  margin: 0;
+  font-family: $parrafo;
+  color: #4d4d4d;
+  text-align: center;
+}
+.menu .blogs {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 3rem 2rem;
+}
+@include breakpoint-down(md) {
+  .menu .blogs {
+    flex-direction: row;
+    justify-content: start;
+    overflow-x: scroll;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    margin: 1rem;
+  }
+  .menu .blogs .blog {
+    flex: 0 0 auto;
+    width: 70%;
+    margin-right: 1rem;
+    scroll-snap-align: start;
+  }
+}
+.menu .blogs .blog {
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: center;
+  background: $backGround;
+}
+.menu .blogs .blog .post {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.menu .blogs .blog .post img {
+  width: 100%;
+  object-fit: cover;
+}
+.menu .blogs .blog .post .hiden {
+  position: absolute;
+  top: -1.3rem;
+  left: 0;
+  width: 100%;
+  height: 101%;
+  background-color: rgba(0, 0, 0, 0.5);
+  text-shadow: 0px 1px 20px rgb(255, 255, 255);
+  font-family: $titulo;
+  text-align: center;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+.menu .blogs .blog .post:hover .hiden {
+  opacity: 1;
+}
+.menu .blogs .blog:hover {
+  box-shadow: 2px 3px 7px 0px rgba(0, 0, 0, 0.80);
 }

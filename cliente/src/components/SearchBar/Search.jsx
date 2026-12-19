@@ -1,4 +1,5 @@
-import React, { useContext, useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import "./Search.scss";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -6,78 +7,48 @@ import {
   faTimes,
   faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
-import axios from "axios";
-import { AuthContext } from "../../context/authContext";
-import { API_URL } from "../../config";
+import { usePostSearch } from "../../hooks/usePostSearch.js";
+import SearchResults from "./SearchResults.jsx";
 
-const Search = ({ setSearchResult }) => {
+const Search = () => {
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
+  const [showResults, setShowResults] = useState(false);
   const inputRef = useRef(null);
+  const { pathname } = useLocation();
 
-  const { setShowUserEdit } = useContext(AuthContext);
+  const { results, isLoading, error, isValidQuery } = usePostSearch(input);
+
+  // Mantener visibles los resultados mientras la consulta sea válida
+  useEffect(() => {
+    setShowResults(isValidQuery);
+  }, [isValidQuery]);
 
   // Toggle search input en mobile
   const toggleSearch = () => {
-    setOpen((prev) => !prev);
+    const nextOpen = !open;
+    setOpen(nextOpen);
 
-    if (!open) {
+    if (nextOpen) {
       setTimeout(() => inputRef.current?.focus(), 100);
+    } else {
+      setShowResults(false);
     }
   };
 
   // Limpiar búsqueda
   const clearSearch = () => {
     setInput("");
-    setSearchResult([]);
+    setShowResults(false);
     inputRef.current?.focus();
   };
 
-  // Buscar posts con debounce
+  // Cerrar búsqueda y resultados al hacer click afuera
   useEffect(() => {
-    if (input.trim() === "") {
-      setSearchResult([]);
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-
-    const delayDebounce = setTimeout(
-      () => {
-        const searchTerm = input.trim();
-
-        axios
-          .get(
-            `${API_URL}/api/posts/search?title=${encodeURIComponent(searchTerm)}`,
-            {
-              withCredentials: true,
-            },
-          )
-          .then((res) => {
-            setSearchResult(res.data.posts || []);
-            setShowUserEdit(true);
-          })
-          .catch((err) => {
-            console.error("Search error:", err);
-            setSearchResult([]);
-          })
-          .finally(() => setIsLoading(false));
-      },
-
-      400,
-    ); // debounce 400 ms para mejor performance
-
-    return () => clearTimeout(delayDebounce);
-  }, [input, setSearchResult, setShowUserEdit]);
-
-  // Cerrar búsqueda en mobile al hacer click afuera
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (!e.target.closest(".search-container")) {
+    const handleClickOutside = (event) => {
+      if (!event.target.closest(".search-container")) {
         setOpen(false);
+        setShowResults(false);
       }
     };
 
@@ -85,12 +56,25 @@ const Search = ({ setSearchResult }) => {
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
+  // Cerrar resultados al navegar
+  useEffect(() => {
+    setShowResults(false);
+    setOpen(false);
+    setInput("");
+  }, [pathname]);
+
+  const handleResultSelect = () => {
+    setShowResults(false);
+    setOpen(false);
+  };
+
   return (
     <div className="search-container">
       <div className={`input-wrapper ${open ? "active" : ""}`}>
         <button
+          type="button"
           className="search-btn"
-          onMouseDown={(e) => e.preventDefault()}
+          onMouseDown={(event) => event.preventDefault()}
           onClick={toggleSearch}
           title="Buscar"
           aria-label="Buscar"
@@ -104,18 +88,17 @@ const Search = ({ setSearchResult }) => {
           type="text"
           value={input}
           onFocus={() => {
-            setIsFocused(true);
-            setShowUserEdit(true);
+            if (input.trim().length >= 2) setShowResults(true);
           }}
-          onBlur={() => setIsFocused(false)}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(event) => setInput(event.target.value)}
           aria-label="Campo de búsqueda"
         />
         {input && (
           <button
+            type="button"
             className="clear-btn"
             onClick={clearSearch}
-            onMouseDown={(e) => e.preventDefault()}
+            onMouseDown={(event) => event.preventDefault()}
             title="Limpiar búsqueda"
             aria-label="Limpiar búsqueda"
           >
@@ -132,11 +115,19 @@ const Search = ({ setSearchResult }) => {
         <div className="search-hint">
           {isLoading
             ? "Buscando..."
-            : input.length < 2
+            : input.trim().length < 2
               ? "Escribe al menos 2 caracteres"
               : ""}
         </div>
       )}
+      <SearchResults
+        searchResult={results}
+        isLoading={isLoading}
+        error={error}
+        isValidQuery={isValidQuery}
+        visible={showResults}
+        onSelect={handleResultSelect}
+      />
     </div>
   );
 };

@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import "./Write.scss";
 import { UploadImg } from "../firebase/config.js";
@@ -13,35 +12,35 @@ import {
 import inicio from "../assets/logoblanco.png";
 import podimo from "../assets/podimoIcon.png";
 import { FaPlus, FaImage, FaSpotify, FaYoutube } from "react-icons/fa";
-import { SpineLoader } from "../components/Loading/Loading.jsx";
-import { API_URL } from "../config.js";
+import ButtonLoader from "../components/ui/ButtonLoader.jsx";
+import { usePosts } from "../context/postsContext.js";
+import { safeParseLinks, getApiErrorMessage } from "../lib/normalize.js";
 
-const URL_API = API_URL;
+const QUILL_MODULES = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    [{ color: [] }, { background: [] }],
+    ["bold", "italic", "underline"],
+    [{ align: [] }],
+    ["link", "image", "video"],
+    ["clean"],
+  ],
+};
 
 const Write = () => {
   const navigate = useNavigate();
   const state = useLocation().state;
+  const { createPost, updatePost } = usePosts();
 
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [title, setTitle] = useState(state?.title || "");
   const [description, setDescription] = useState(state?.desc || "");
   const [fileImg, setFileImg] = useState(state?.img || "");
   const [previewUrl, setPreviewUrl] = useState(null); // <- Vista previa segura
   const [date, setDate] = useState(state?.date || "");
-  const [socialLinks, setSocialLinks] = useState(
-    state?.links || { spotify: "", youtobe: "", podimo: "" },
+  const [socialLinks, setSocialLinks] = useState(() =>
+    safeParseLinks(state?.links),
   );
-
-  const modules = {
-    toolbar: [
-      [{ header: [1, 2, 3, false] }],
-      [{ color: [] }, { background: [] }],
-      ["bold", "italic", "underline"],
-      [{ align: [] }],
-      ["link", "image", "video"],
-      ["clean"],
-    ],
-  };
 
   const updateSocial = (key, value) =>
     setSocialLinks((prev) => ({ ...prev, [key]: value }));
@@ -59,19 +58,18 @@ const Write = () => {
   useEffect(() => {
     if (!fileImg) {
       setPreviewUrl(null);
-      return;
+      return undefined;
     }
 
     if (!(fileImg instanceof File)) {
       setPreviewUrl(fileImg); // URL o string previa (editar post)
-      return;
+      return undefined;
     }
 
     const globalURL = window.URL || window.webkitURL;
     if (!globalURL?.createObjectURL) {
-      console.error("createObjectURL no soportado");
       setPreviewUrl(null);
-      return;
+      return undefined;
     }
 
     const objectUrl = globalURL.createObjectURL(fileImg);
@@ -84,51 +82,42 @@ const Write = () => {
 
   // ---- PUBLICAR O ACTUALIZAR ----
   const handleSubmit = async () => {
-    setLoading(true);
+    if (isSubmitting) return;
+
+    if (!title.trim() || !description.trim() || !date) {
+      toast.error("Falta información para subir el Blog!!!", toastpromise);
+      return;
+    }
+
+    setIsSubmitting(true);
 
     try {
-      if (!title || !description || !date) {
-        toast.error("Falta información para subir el Blog!!!", toastpromise);
-        return setLoading(false);
-      }
-
-      // Subir imagen si es nueva
       const imgUrl =
         fileImg instanceof File ? await UploadImg(fileImg) : fileImg;
 
       const postData = {
-        title,
+        title: title.trim(),
         desc: description,
         img: imgUrl,
-        links: socialLinks,
+        links: safeParseLinks(socialLinks),
         date,
       };
 
-      const request = state
-        ? axios.put(`${URL_API}/api/posts/${state.id}`, postData, {
-            withCredentials: true,
-          })
-        : axios.post(`${URL_API}/api/posts/`, postData, {
-            withCredentials: true,
-          });
+      if (state?.id) {
+        await updatePost(state.id, postData);
+      } else {
+        await createPost(postData);
+      }
 
-      toast.promise(
-        request,
-        {
-          pending: "Subiendo Blog...",
-          success: () => `${postData.title} subido exitosamente`,
-          error: (res) => res?.message || "Error al subir el Blog",
-        },
-        toastpromise,
-      );
-
-      await request;
+      toast.success(`${postData.title} subido exitosamente`, toastpromise);
       navigate("/");
     } catch (err) {
-      console.error("Error:", err);
-      toast.error(`Error: ${err.message}`);
+      toast.error(
+        getApiErrorMessage(err, "Error al subir el Blog"),
+        toastpromise,
+      );
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -181,7 +170,7 @@ const Write = () => {
               theme="snow"
               value={description}
               onChange={setDescription}
-              modules={modules}
+              modules={QUILL_MODULES}
             />
           </div>
 
@@ -230,12 +219,15 @@ const Write = () => {
             {/* Botón publicar */}
             <div className="publicar-btn">
               <button
+                type="button"
                 className="btn-publish"
-                onClick={() =>
-                  notify(handleSubmit, "¿Está seguro en subir el post?")
-                }
+                disabled={isSubmitting}
+                onClick={() => {
+                  if (isSubmitting) return;
+                  notify(handleSubmit, "¿Está seguro en subir el post?");
+                }}
               >
-                {loading ? <SpineLoader /> : "Publicar"}
+                {isSubmitting ? <ButtonLoader /> : "Publicar"}
               </button>
             </div>
           </div>

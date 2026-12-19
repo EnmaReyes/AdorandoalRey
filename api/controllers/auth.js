@@ -1,15 +1,38 @@
 const bcrypt = require("bcryptjs");
+const { Op } = require("sequelize");
 const { Users } = require("../models/Users.js");
 const jwt = require("jsonwebtoken");
+const { JWT_SECRET } = require("../config.js");
+const { sanitizeUser } = require("../utils/sanitizeUser.js");
+const { authCookieOptions } = require("../utils/authCookie.js");
+const { getAuthenticatedUser } = require("../utils/auth.js");
 
 const register = async (req, res) => {
   try {
-    //? Verificar usuarios existentes
+    const email = typeof req.body.email === "string" ? req.body.email.trim() : "";
+    const username =
+      typeof req.body.username === "string" ? req.body.username.trim() : "";
+    const password =
+      typeof req.body.password === "string" ? req.body.password : "";
 
+    if (!email || !username || !password) {
+      return res.status(400).json("Complete todos los campos.");
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json("Ingrese un correo válido.");
+    }
+
+    if (password.length < 6) {
+      return res
+        .status(400)
+        .json("Incluir al menos 6 caracteres en la Contraseña.");
+    }
+
+    //? Verificar usuarios existentes por email o username
     const existingUsers = await Users.findAll({
       where: {
-        email: req.body.email,
-        username: req.body.username,
+        [Op.or]: [{ email }, { username }],
       },
     });
 
@@ -18,13 +41,12 @@ const register = async (req, res) => {
     }
 
     //? Hash de contraseña y crear usuario
-
     const salt = bcrypt.genSaltSync(10);
-    const hash = bcrypt.hashSync(req.body.password, salt);
+    const hash = bcrypt.hashSync(password, salt);
 
-    const newUser = await Users.create({
-      email: req.body.email,
-      username: req.body.username,
+    await Users.create({
+      email,
+      username,
       password: hash,
     });
 
@@ -36,9 +58,18 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
   try {
+    const username =
+      typeof req.body.username === "string" ? req.body.username.trim() : "";
+    const password =
+      typeof req.body.password === "string" ? req.body.password : "";
+
+    if (!username || !password) {
+      return res.status(400).json("Complete todos los campos.");
+    }
+
     const existingUser = await Users.findOne({
       where: {
-        username: req.body.username,
+        username,
       },
     });
 
@@ -47,8 +78,8 @@ const login = async (req, res) => {
     }
 
     const isPasswordCorrect = await bcrypt.compare(
-      req.body.password,
-      existingUser.password
+      password,
+      existingUser.password,
     );
 
     if (!isPasswordCorrect) {
@@ -57,20 +88,13 @@ const login = async (req, res) => {
 
     const token = jwt.sign(
       { id: existingUser.id, admin: existingUser.admin },
-      "jwtkey"
+      JWT_SECRET,
     );
 
-    const { password, ...other } = existingUser.toJSON();
-    const isProduction = "production";
-
     res
-      .cookie("access_token", token, {
-        httpOnly: true,
-        secure: isProduction,
-        sameSite: isProduction ? "none" : "lax",
-      })
+      .cookie("access_token", token, authCookieOptions)
       .status(200)
-      .json(other);
+      .json(sanitizeUser(existingUser));
   } catch (error) {
     res.status(500).json("Error interno del servidor");
   }
@@ -78,20 +102,25 @@ const login = async (req, res) => {
 
 const logout = (req, res) => {
   try {
-    res
-      .clearCookie("access_token", {
-        sameSite: "none",
-        secure: true,
-      })
-      .status(204)
-      .end();
+    res.clearCookie("access_token", authCookieOptions).status(204).end();
   } catch (error) {
     res.status(500).json("Error interno del servidor");
   }
+};
+
+const me = async (req, res) => {
+  const { user, error } = await getAuthenticatedUser(req);
+
+  if (error) {
+    return res.status(error.status).json(error.message);
+  }
+
+  return res.status(200).json(sanitizeUser(user));
 };
 
 module.exports = {
   register,
   login,
   logout,
+  me,
 };

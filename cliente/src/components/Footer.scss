@@ -1,179 +1,137 @@
-$backGround : #d7dbe4;
-$titulos: #285480;
-$butonColor: #285480;
-$parrafo: 'Open Sans',
-sans-serif;
-$titulo: 'Montserrat',
-sans-serif;
-
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+@use "../styles/breakpoints" as *;
 footer {
-    width: 100%;
-
-    .grupo1 {
-        background: linear-gradient(to top, #021A33 10%, #042D59 48%, #021A33 90%);
-        width: 100%;
-        margin: auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-
-        .box {
-            display: flex;
-            align-items: center;
-
-            img {
-                width: 150px;
-                margin: 15px;
-            }
-        }
-
-        .box2 {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-
-            h2 {
-                color: white;
-                margin-bottom: 2rem;
-                font-size: 20px;
-            }
-
-        }
-
-        ul {
-            display: flex;
-            transform: translate(-05%, -50%);
-
-        }
-
-        li {
-            list-style: none;
-        }
-
-        .icon-podimo {
-            width: 23px;
-            height: 23px;
-            display: inline-block;
-            margin-top: 4px;
-            filter: brightness(0);
-            transition: .5s;
-            border-radius: 8px;
-        }
-
-        ul li a {
-            width: 30px;
-            height: 30px;
-            background-color: #fff;
-            text-align: center;
-            line-height: 35px;
-            font-size: 23px;
-            margin: 0 8px;
-            display: block;
-            border-radius: 50%;
-            position: relative;
-            overflow: hidden;
-            border: 3px solid #fff;
-            z-index: 1;
-        }
-
-        ul li a .icon {
-            position: relative;
-            color: #262626;
-            transition: .5s;
-            z-index: 3;
-        }
-
-        ul li a:hover .icon-podimo {
-            transform: rotateY(360deg);
-            filter: brightness(1) invert(0);
-            /* simula pasar a blanco */
-        }
-
-        ul li a:hover .icon {
-            color: #fff;
-            transform: rotateY(360deg);
-        }
-
-        ul li a:before {
-            content: "";
-            position: absolute;
-            top: 100%;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #f00;
-            transition: .5s;
-            z-index: 2;
-        }
-
-        ul li a:hover:before {
-            top: 0;
-        }
-
-        ul li:nth-child(1) a:before {
-            background: #3b5999;
-        }
-
-        ul li:nth-child(2) a:before {
-            background: #55acee;
-        }
-
-        ul li:nth-child(3) a:before {
-            background: #d80101;
-        }
-
-        ul li:nth-child(4) a:before {
-            background: #dd4b39;
-        }
-
-        ul li:nth-child(5) a:before {
-            background: rgb(146, 29, 140);
-        }
-
-        ul li:nth-child(6) a:before {
-            background: rgb(7, 104, 4);
-        }
-
-        ul li:nth-child(7) a:before {
-            background: #794CF8;
-            /* color Podimo */
-        }
-
-        .grupo2 {
-            display: flex;
-            justify-content: center;
-            padding: 15px;
-            text-align: center;
-            color: #fff;
-
-            small {
-                font-size: 15px;
-            }
-        }
-
-    }
-
+  width: 100%;
 }
-
-@media(max-width:768px) {
-    footer {
-        width: 100%;
-
-        .grupo1 {
-            width: 100%;
-            height: auto;
-
-            .box {
-                display: flex;
-                justify-content: center;
-
-                img {
-                    width: 150px;
-                }
-            }
-        }
-    }
+footer .grupo1 {
+  background: linear-gradient(to top, #021A33 10%, #042D59 48%, #021A33 90%);
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+footer .grupo1 .box {
+  display: flex;
+  align-items: center;
+}
+footer .grupo1 .box img {
+  width: 150px;
+  margin: 15px;
+}
+footer .grupo1 .box2 {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+footer .grupo1 .box2 h2 {
+  color: white;
+  margin-bottom: 2rem;
+  font-size: 20px;
+}
+footer .grupo1 ul {
+  display: flex;
+  transform: translate(-05%, -50%);
+}
+footer .grupo1 li {
+  list-style: none;
+}
+footer .grupo1 .icon-podimo {
+  width: 23px;
+  height: 23px;
+  display: inline-block;
+  margin-top: 4px;
+  filter: brightness(0);
+  transition: .5s;
+  border-radius: 8px;
+}
+footer .grupo1 ul li a {
+  width: 30px;
+  height: 30px;
+  background-color: #fff;
+  text-align: center;
+  line-height: 35px;
+  font-size: 23px;
+  margin: 0 8px;
+  display: block;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #fff;
+  z-index: 1;
+}
+footer .grupo1 ul li a .icon {
+  position: relative;
+  color: #262626;
+  transition: .5s;
+  z-index: 3;
+}
+footer .grupo1 ul li a:hover .icon-podimo {
+  transform: rotateY(360deg);
+  filter: brightness(1) invert(0);
+}
+/* simula pasar a blanco */
+footer .grupo1 ul li a:hover .icon {
+  color: #fff;
+  transform: rotateY(360deg);
+}
+footer .grupo1 ul li a:before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #f00;
+  transition: .5s;
+  z-index: 2;
+}
+footer .grupo1 ul li a:hover:before {
+  top: 0;
+}
+footer .grupo1 ul li:nth-child(1) a:before {
+  background: #3b5999;
+}
+footer .grupo1 ul li:nth-child(2) a:before {
+  background: #d80101;
+}
+footer .grupo1 ul li:nth-child(3) a:before {
+  background: rgb(146, 29, 140);
+}
+footer .grupo1 ul li:nth-child(4) a:before {
+  background: rgb(7, 104, 4);
+}
+footer .grupo1 ul li:nth-child(5) a:before {
+  background: #794CF8;
+}
+/* color Podimo */
+footer .grupo1 .grupo2 {
+  display: flex;
+  justify-content: center;
+  padding: 15px;
+  text-align: center;
+  color: #fff;
+}
+footer .grupo1 .grupo2 small {
+  font-size: 15px;
+}
+@include breakpoint-down(md) {
+  footer {
+    width: 100%;
+  }
+  footer .grupo1 {
+    width: 100%;
+    height: auto;
+  }
+  footer .grupo1 .box {
+    display: flex;
+    justify-content: center;
+  }
+  footer .grupo1 .box img {
+    width: 150px;
+  }
 }

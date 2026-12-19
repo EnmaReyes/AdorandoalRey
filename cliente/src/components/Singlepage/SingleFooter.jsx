@@ -1,12 +1,13 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { LuTrash } from "react-icons/lu";
 import { TbEdit } from "react-icons/tb";
 import { FaShare, FaComment } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import Likes from "../Likes/Likes.jsx";
 import Share from "../Share.jsx";
+import { notifytologin } from "../toastConfig/toastconfigs.jsx";
 
 const SingleFooter = ({
   post,
@@ -14,9 +15,9 @@ const SingleFooter = ({
   currentUser,
   handleDelete,
   toggleCommentField,
-  showCommentField,
 }) => {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <div>

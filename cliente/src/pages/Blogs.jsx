@@ -1,60 +1,49 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   faChevronLeft,
   faChevronRight,
-  faHeart,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import axios from "axios";
-import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import Share from "../components/Share";
+import ReactPaginate from "react-paginate";
 import "./Blogs.scss";
 import img from "../assets/background/006.png";
-import ReactPaginate from "react-paginate";
-import {API_URL} from "../config.js";
+import { usePosts } from "../context/postsContext.js";
+import { getExcerpt } from "../lib/normalize.js";
+import CardSkeleton from "../components/ui/CardSkeleton.jsx";
+import StateMessage from "../components/ui/StateMessage.jsx";
 
-const URL = API_URL;
 const POSTS_PER_PAGE = 12;
+const SKELETON_CARDS = Array.from({ length: 6 });
 
 const Blogs = () => {
-  const [posts, setPosts] = useState([]);
+  const { postsByDate, status, error, fetchPosts } = usePosts();
   const [currentPage, setCurrentPage] = useState(0);
-  const location = useLocation().search;
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await axios.get(`${URL}/api/posts/${location}`, {
-          withCredentials: true,
-        });
-        const sortedPosts = res.data.sort(
-          (a, b) => new Date(b.date) - new Date(a.date)
-        );
+    fetchPosts().catch(() => {});
+  }, [fetchPosts]);
 
-        setPosts(sortedPosts);
-      } catch (error) {}
-    };
-    fetchData();
-  }, [location]);
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [postsByDate]);
 
-  const getText = (html) => {
-    const tempElement = document.createElement("div");
-    tempElement.innerHTML = html;
-    const clonedElement = tempElement.cloneNode(true);
-    // Obtener el texto y truncarlo a 200 caracteres
-    const truncatedText = clonedElement.innerText.slice(0, 500);
-
-    // Devolver el contenido HTML con el texto truncado
-    return truncatedText;
-  };
-  // Indice del inicio
   const indexLastPost = (currentPage + 1) * POSTS_PER_PAGE;
   const indexFirstPost = indexLastPost - POSTS_PER_PAGE;
-  const currentPosts = posts.slice(indexFirstPost, indexLastPost);
+  const currentPosts = postsByDate.slice(indexFirstPost, indexLastPost);
 
   const handlePageClick = (data) => {
     setCurrentPage(data.selected);
   };
+
+  const handleRetry = () => {
+    fetchPosts({ force: true }).catch(() => {});
+  };
+
+  const isEmpty = postsByDate.length === 0;
+  const isInitialLoading =
+    isEmpty && (status === "idle" || status === "loading");
+
   return (
     <div className="blogs">
       <div className="img-inicio">
@@ -62,42 +51,70 @@ const Blogs = () => {
       </div>
       <div className="blogs-container">
         <h1>Blogs</h1>
-        <div className="blogs-box">
-          {currentPosts.map((post) => (
-            <div className="blog" key={post.id}>
-              <div className="img-blog">
-                <Link className="link" to={`/post/${post.id}`}>
-                  <img src={post.img} alt="img" />
-                </Link>
-              </div>
-              <div className="blog-info">
-                <h1 className="blog-titulo">{post.title}</h1>
-                <p
-                  className="parrafo"
-                  dangerouslySetInnerHTML={{ __html: getText(post.desc) }}
-                ></p>
-              </div>
+
+        {isInitialLoading && (
+          <div className="blogs-box blogs-box--skeleton">
+            {SKELETON_CARDS.map((_, index) => (
+              <CardSkeleton key={index} />
+            ))}
+          </div>
+        )}
+
+        {!isInitialLoading && isEmpty && status === "error" && (
+          <StateMessage
+            title="No pudimos cargar los blogs"
+            message={error}
+            onRetry={handleRetry}
+          />
+        )}
+
+        {!isInitialLoading && isEmpty && status === "success" && (
+          <StateMessage
+            title="Todavía no hay blogs"
+            message="Cuando publiquemos nuevos artículos aparecerán aquí."
+          />
+        )}
+
+        {!isEmpty && (
+          <>
+            <div className="blogs-box">
+              {currentPosts.map((post) => (
+                <div className="blog" key={post.id}>
+                  <div className="img-blog">
+                    <Link className="link" to={`/post/${post.id}`}>
+                      <img src={post.img} alt={post.title} loading="lazy" />
+                    </Link>
+                  </div>
+                  <div className="blog-info">
+                    <h2 className="blog-titulo">{post.title}</h2>
+                    <p className="parrafo">{getExcerpt(post.desc)}</p>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        {/* Paginación */}
-        <ReactPaginate
-          previousLabel={<FontAwesomeIcon icon={faChevronLeft} />}
-          nextLabel={<FontAwesomeIcon icon={faChevronRight} />}
-          breakLabel={"..."}
-          pageCount={Math.ceil(posts.length / POSTS_PER_PAGE)} // Número total de páginas
-          marginPagesDisplayed={2}
-          pageRangeDisplayed={5}
-          onPageChange={handlePageClick}
-          containerClassName={"pagination"}
-          activeClassName={"active"}
-          className="paginacion"
-          previousClassName={"prev-button"}
-          nextClassName={"next-button"}
-          pageClassName={"page-item"} // Clase para cada número de página
-          pageLinkClassName={"page-link"} // Clase para el enlace del número de página
-          disabledClassName={"disabled"} // Clase para los botones deshabilitados
-        />
+
+            {postsByDate.length > POSTS_PER_PAGE && (
+              <ReactPaginate
+                previousLabel={<FontAwesomeIcon icon={faChevronLeft} />}
+                nextLabel={<FontAwesomeIcon icon={faChevronRight} />}
+                breakLabel={"..."}
+                pageCount={Math.ceil(postsByDate.length / POSTS_PER_PAGE)}
+                marginPagesDisplayed={2}
+                pageRangeDisplayed={5}
+                onPageChange={handlePageClick}
+                forcePage={currentPage}
+                containerClassName={"pagination"}
+                activeClassName={"active"}
+                className="paginacion"
+                previousClassName={"prev-button"}
+                nextClassName={"next-button"}
+                pageClassName={"page-item"}
+                pageLinkClassName={"page-link"}
+                disabledClassName={"disabled"}
+              />
+            )}
+          </>
+        )}
       </div>
     </div>
   );

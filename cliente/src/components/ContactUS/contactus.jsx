@@ -1,36 +1,39 @@
-import React, { useState } from "react";
-import { toastComments, toastpromise } from "../toastConfig/toastconfigs.jsx";
+import { useState } from "react";
+import { toastpromise } from "../toastConfig/toastconfigs.jsx";
 import { toast } from "react-toastify";
 import "./contactus.scss";
-import axios from "axios";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faEnvelopeOpenText,
   faLocationDot,
   faMobileScreenButton,
 } from "@fortawesome/free-solid-svg-icons";
-import { API_URL } from "../../config.js";
-const URL = API_URL;
+import { sendContactEmail } from "../../api/email.js";
+import { getApiErrorMessage } from "../../lib/normalize.js";
+import ButtonLoader from "../ui/ButtonLoader.jsx";
+
+const EMPTY_CONTACT = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  message: "",
+};
 
 const Contactus = () => {
   const [error, setError] = useState("");
-  const [contactData, setContactData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    message: "",
-  });
+  const [contactData, setContactData] = useState(EMPTY_CONTACT);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handlesubmit = async (e) => {
     e.preventDefault();
     setError("");
 
     if (
-      !contactData.email ||
-      !contactData.firstName ||
-      !contactData.lastName ||
-      !contactData.message
+      !contactData.email.trim() ||
+      !contactData.firstName.trim() ||
+      !contactData.lastName.trim() ||
+      !contactData.message.trim()
     ) {
       setError("complete todos los campos.");
       return;
@@ -46,35 +49,31 @@ const Contactus = () => {
       return;
     }
 
-    try {
-      await toast.promise(
-        axios.post(`${URL}/api/email/contact`, contactData), // La promesa de Axios
-        {
-          pending: "Enviando Email...",
-          success: "Email Enviado!",
-          error: "Hubo un error al enviar el Email.",
-        },
-        toastpromise
-      );
+    setIsSubmitting(true);
 
-      setContactData({
-        firstName: "",
-        lastName: "",
-        email: "",
-        phone: "",
-        message: "",
-      });
+    try {
+      await sendContactEmail(contactData);
+      toast.success("Email Enviado!", toastpromise);
+      setContactData(EMPTY_CONTACT);
     } catch (err) {
-      setError("Hubo un error al enviar el Email. Inténtalo de nuevo.");
+      setError(
+        getApiErrorMessage(
+          err,
+          "Hubo un error al enviar el Email. Inténtalo de nuevo.",
+        ),
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
+
   const handleChange = (e) => {
     setContactData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   return (
     <div className="contact-container">
-      <div class="custom-shape-divider-top-1738175201">
+      <div className="custom-shape-divider-top-1738175201">
         <svg
           data-name="Layer 1"
           xmlns="http://www.w3.org/2000/svg"
@@ -83,7 +82,7 @@ const Contactus = () => {
         >
           <path
             d="M985.66,92.83C906.67,72,823.78,31,743.84,14.19c-82.26-17.34-168.06-16.33-250.45.39-57.84,11.73-114,31.07-172,41.86A600.21,600.21,0,0,1,0,27.35V120H1200V95.8C1132.19,118.92,1055.71,111.31,985.66,92.83Z"
-            class="shape-fill"
+            className="shape-fill"
           ></path>
         </svg>
       </div>
@@ -99,6 +98,7 @@ const Contactus = () => {
                   name="firstName"
                   className="input-group__input"
                   required
+                  value={contactData.firstName}
                   onChange={handleChange}
                 />
                 <label htmlFor="firstName" className="input-group__label">
@@ -112,6 +112,7 @@ const Contactus = () => {
                   name="lastName"
                   className="input-group__input"
                   required
+                  value={contactData.lastName}
                   onChange={handleChange}
                 />
                 <label htmlFor="lastName" className="input-group__label">
@@ -125,6 +126,7 @@ const Contactus = () => {
                 id="email"
                 name="email"
                 className="input-group__input"
+                value={contactData.email}
                 onChange={handleChange}
                 required
               />
@@ -139,6 +141,7 @@ const Contactus = () => {
                 name="phone"
                 className="input-group__input"
                 required
+                value={contactData.phone}
                 onChange={handleChange}
               />
               <label htmlFor="phone" className="input-group__label">
@@ -150,18 +153,28 @@ const Contactus = () => {
               className="contact-textarea"
               placeholder="Escribir..."
               name="message"
+              required
+              value={contactData.message}
               onChange={handleChange}
             />
 
-            {error && <p className="error-message">{error}</p>}
-            <button type="submit" className="emailbutton">
-              Enviar
+            {error && (
+              <p className="error-message" role="alert">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              className="emailbutton"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? <ButtonLoader /> : "Enviar"}
             </button>
           </form>
         </div>
 
         <div className="info-container">
-          <div class="triangle-horizontal">
+          <div className="triangle-horizontal">
             <div className="triangle-data">
               <h1 className="titulo-box">Adorando al Rey</h1>
               <div className="line-block"></div>

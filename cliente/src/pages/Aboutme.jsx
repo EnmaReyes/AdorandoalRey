@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./Aboutme.scss";
 import YoutobePlayer from "react-player/youtube";
 import img01 from "../assets/AboutMe/img1.jpg";
@@ -8,8 +8,6 @@ import Contactus from "../components/ContactUS/contactus";
 
 const Aboutme = () => {
   const [onplay, setOnplay] = useState(true);
-
-  const [inView, setInView] = useState({});
 
   useEffect(() => {
     const onScroll = () => {
@@ -112,7 +110,7 @@ const Aboutme = () => {
             <p>
               Su pasión por compartir el mensaje del Evangelio la llevó a crear
               un programa radial y una plataforma digital, ambos titulados
-              "Adorando al Rey", que se han convertido en espacios
+              &quot;Adorando al Rey&quot;, que se han convertido en espacios
               transformadores para extender palabras de esperanza, liberación y
               fe.
             </p>

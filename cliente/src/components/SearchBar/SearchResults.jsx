@@ -1,35 +1,61 @@
-import React, { useContext, useEffect, useRef } from "react";
 import "./SearchResults.scss";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
-import { AuthContext } from "../../context/authContext";
+import { getExcerpt } from "../../lib/normalize.js";
 
-const SearchResults = ({ searchResult }) => {
-  const { showUserEdit, setShowUserEdit } = useContext(AuthContext);
-  const containerRef = useRef(null);
-
-  // Cerrar resultados al hacer click fuera
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      // Si haces click dentro del cuadro de resultados → no cerrar
-      if (containerRef.current && containerRef.current.contains(e.target))
-        return;
-
-      // Si haces click dentro del input → no cerrar
-      if (e.target.closest(".search-container")) return;
-
-      // En cualquier otro lugar → cerrar
-      setShowUserEdit(false);
-    };
-
-    document.addEventListener("click", handleClickOutside);
-    return () => document.removeEventListener("click", handleClickOutside);
-  }, [setShowUserEdit]);
-
-  // No mostrar si no hay búsqueda activa o sin resultados
-  if (!showUserEdit || searchResult.length === 0) {
+const SearchResults = ({
+  searchResult = [],
+  isLoading = false,
+  error = null,
+  isValidQuery = false,
+  visible = false,
+  onSelect,
+}) => {
+  if (!visible || !isValidQuery) {
     return null;
+  }
+
+  if (error) {
+    return (
+      <div
+        className="search-results-container"
+        role="alert"
+        aria-label="Resultados de búsqueda"
+      >
+        <div className="empty-state">
+          <p>{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div
+        className="search-results-container"
+        role="region"
+        aria-label="Resultados de búsqueda"
+      >
+        <div className="empty-state">
+          <p>Buscando artículos...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (searchResult.length === 0) {
+    return (
+      <div
+        className="search-results-container"
+        role="region"
+        aria-label="Resultados de búsqueda"
+      >
+        <div className="empty-state">
+          <p>No se encontraron resultados.</p>
+        </div>
+      </div>
+    );
   }
 
   // Limitar a 8 resultados
@@ -38,7 +64,6 @@ const SearchResults = ({ searchResult }) => {
 
   return (
     <div
-      ref={containerRef}
       className="search-results-container"
       role="region"
       aria-label="Resultados de búsqueda"
@@ -56,13 +81,15 @@ const SearchResults = ({ searchResult }) => {
             key={result.id}
             className="result-item"
             to={`/post/${result.id}`}
-            onClick={() => setShowUserEdit(false)}
             style={{ "--delay": `${index * 0.05}s` }}
+            onClick={onSelect}
           >
             <div className="result-content">
               <div className="result-info">
                 <h3 className="result-title">{result.title}</h3>
-                <p className="result-excerpt">{result.excerpt}</p>
+                <p className="result-excerpt">
+                  {result.excerpt || getExcerpt(result.desc, 140)}
+                </p>
                 {result.date && (
                   <div className="result-meta">
                     <time>

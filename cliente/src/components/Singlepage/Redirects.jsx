@@ -1,16 +1,18 @@
-import React from "react";
 import { FaSpotify, FaYoutube } from "react-icons/fa";
 import podimo from "../../assets/podimoIcon.png";
+import { safeParseLinks } from "../../lib/normalize.js";
 
 const Redirects = ({ links }) => {
+  const safeLinks = safeParseLinks(links);
+
   return (
     <div className="box-icon">
       <div className="icon">
         <ul>
-          {links?.spotify && (
+          {safeLinks.spotify && (
             <li title="Escucha en Spotify">
               <a
-                href={links?.spotify}
+                href={safeLinks.spotify}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Escucha en Spotify"
@@ -19,10 +21,10 @@ const Redirects = ({ links }) => {
               </a>
             </li>
           )}
-          {links?.youtobe && (
+          {safeLinks.youtobe && (
             <li title="Ve en YouTube">
               <a
-                href={links?.youtobe}
+                href={safeLinks.youtobe}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Ve en YouTube"
@@ -31,10 +33,10 @@ const Redirects = ({ links }) => {
               </a>
             </li>
           )}
-          {links?.podimo && (
+          {safeLinks.podimo && (
             <li title="Escucha en Podimo">
               <a
-                href={links?.podimo}
+                href={safeLinks.podimo}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Escucha en Podimo"

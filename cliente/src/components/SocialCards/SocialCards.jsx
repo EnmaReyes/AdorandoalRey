@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import axios from "axios";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 // Swiper
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -9,51 +8,35 @@ import {
   Pagination,
   Mousewheel,
   Keyboard,
-  EffectFade,
 } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import "swiper/css/effect-fade"; // Importante para transiciones suaves si quisieras
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { faSpotify, faYoutube } from "@fortawesome/free-brands-svg-icons";
-import { API_URL } from "../../config.js";
+import { stripHtml } from "../../lib/normalize.js";
+import { usePosts } from "../../context/postsContext.js";
 import "./Socialcards.scss";
 
 const SocialCards = () => {
-  const [posts, setPosts] = useState([]);
+  const { latestPosts, fetchPosts } = usePosts();
   const [activeIndex, setActiveIndex] = useState(0);
-  const location = useLocation().search;
   const [swiperRef, setSwiperRef] = useState(null);
 
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const { data } = await axios.get(`${API_URL}/api/posts/${location}`);
-        setPosts(data);
-      } catch (err) {
-        console.error(err);
-      }
-    };
+    fetchPosts().catch(() => {});
+  }, [fetchPosts]);
 
-    fetchPosts();
-  }, [location]);
+  const slides = latestPosts.slice(0, 8);
 
-  const stripHtml = (html) => {
-    if (!html) return "";
-    return html.replace(/<[^>]*>?/gm, "").trim();
-  };
+  if (slides.length === 0) {
+    return null;
+  }
 
-  const slides = posts.slice(0, 8).map((post) => {
-    const links =
-      typeof post.links === "string" ? JSON.parse(post.links) : post.links;
-
-    return { ...post, links };
-  });
-
-  const activePost = slides[activeIndex];
+  const safeIndex = activeIndex % slides.length;
+  const activePost = slides[safeIndex];
 
   return (
     <section className="hero-slider">
@@ -64,7 +47,7 @@ const SocialCards = () => {
             key={post.id}
             src={post.img}
             alt={post.title}
-            className={`bg-image ${index === activeIndex ? "active" : ""}`}
+            className={`bg-image ${index === safeIndex ? "active" : ""}`}
           />
         ))}
         <div className="overlay-gradient"></div>
@@ -84,11 +67,10 @@ const SocialCards = () => {
 
           <div className="action-buttons">
             <Link to={`/post/${activePost?.id}`}>
-              <button className="btn-discover">
+              <button type="button" className="btn-discover">
                 Leer <FontAwesomeIcon icon={faArrowRight} />
               </button>
             </Link>
-            {/* Tus iconos sociales originales */}
             <div className="social-links">
               {activePost?.links?.spotify && (
                 <a
@@ -141,7 +123,7 @@ const SocialCards = () => {
             <SwiperSlide key={post.id}>
               <div
                 className={`slide-card ${
-                  index === activeIndex ? "is-active" : ""
+                  index === safeIndex ? "is-active" : ""
                 }`}
                 onClick={() => {
                   swiperRef?.slideTo(index);

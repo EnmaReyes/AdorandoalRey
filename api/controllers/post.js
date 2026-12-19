@@ -5,8 +5,7 @@ const { Comments } = require("../models/Comments.js");
 const { Heart } = require("../models/Heart.js");
 const { Op } = require("sequelize");
 const { CommentsResponse } = require("../models/CommentsResponse.js");
-const DB_DIALECT = require("../config.js");
-const { token } = require("morgan");
+const { DB_DIALECT, JWT_SECRET } = require("../config.js");
 
 const getPosts = async (req, res) => {
   try {
@@ -20,9 +19,6 @@ const getPosts = async (req, res) => {
       ],
     });
 
-    if (!posts || posts.length === 0) {
-      return res.status(404).json("No Hay Articulos");
-    }
     res.status(200).json(posts);
   } catch (error) {
     res.status(500).json("Error interno del servidor");
@@ -91,14 +87,16 @@ const getPostByID = async (req, res) => {
 };
 const getPostByTitle = async (req, res) => {
   try {
-    const postName = req.query.title.toLowerCase();
+    const postName =
+      typeof req.query.title === "string"
+        ? req.query.title.trim().toLowerCase()
+        : "";
 
     if (!postName) {
       return res.status(400).json("No hay artículos");
     }
 
     // Detecta el dialecto de la base de datos
-    
     const likeOperator = DB_DIALECT === "postgres" ? Op.iLike : Op.like;
 
     const posts = await Posts.findAll({
@@ -165,7 +163,7 @@ const addPost = async (req, res) => {
     if (!token) {
       return res.status(401).json("No estás autenticado para añadir post!");
     }
-    const userInfo = jwt.verify(token, "jwtkey");
+    const userInfo = jwt.verify(token, JWT_SECRET);
 
     const newPost = {
       title: req.body.title,
@@ -193,7 +191,7 @@ const deletePost = async (req, res) => {
 
   try {
     // Verifica el token una vez y usa la información del usuario
-    const userInfo = jwt.verify(token, "jwtkey");
+    const userInfo = jwt.verify(token, JWT_SECRET);
     const postId = req.params.id;
 
     // Busca el post con toda su información asociada
@@ -250,7 +248,7 @@ const updatePost = async (req, res) => {
       return res.status(401).json("No estás autenticado para actualizar post!");
     }
 
-    const userInfo = jwt.verify(token, "jwtkey");
+    const userInfo = jwt.verify(token, JWT_SECRET);
 
     const postId = req.params.id;
 
@@ -260,6 +258,10 @@ const updatePost = async (req, res) => {
       img: req.body.img,
       links: req.body.links,
     };
+
+    if (req.body.date !== undefined) {
+      updatedPost.date = req.body.date || null;
+    }
 
     const [rowsUpdated] = await Posts.update(updatedPost, {
       where: {
@@ -282,7 +284,13 @@ const updatePost = async (req, res) => {
 
 const addComments = async (req, res) => {
   try {
-    const postId = req.body.postId;
+    const postId = req.body.postId || req.params.postId;
+    const text = typeof req.body.text === "string" ? req.body.text.trim() : "";
+
+    if (!text) {
+      return res.status(400).json("El comentario no puede estar vacío");
+    }
+
     const post = await Posts.findByPk(postId);
 
     if (!post) {
@@ -294,10 +302,10 @@ const addComments = async (req, res) => {
     if (!token) {
       return res.status(401).json("No estás autenticado para comentar!");
     }
-    const userInfo = jwt.verify(token, "jwtkey");
+    const userInfo = jwt.verify(token, JWT_SECRET);
 
     const comment = await Comments.create({
-      comments: req.body.text,
+      comments: text,
       postId: postId,
       commenterId: userInfo.id,
     });
@@ -317,9 +325,9 @@ const deleteComments = async (req, res) => {
         .status(401)
         .json(" paso 1 No estás autenticado para eliminar el comentario!");
     }
-    const userInfo = jwt.verify(token, "jwtkey");
+    const userInfo = jwt.verify(token, JWT_SECRET);
     const userAdmin = userInfo.admin;
-    const commentId = req.params.id;
+    const commentId = req.params.commentId || req.params.id;
 
     const comment = await Comments.findOne({
       where: {
@@ -355,7 +363,12 @@ const deleteComments = async (req, res) => {
 const addResponseComment = async (req, res) => {
   try {
     const commentId = req.body.commentid;
-    console.log(commentId);
+    const text = typeof req.body.text === "string" ? req.body.text.trim() : "";
+
+    if (!text) {
+      return res.status(400).json("La respuesta no puede estar vacía");
+    }
+
     const comment = await Comments.findByPk(commentId);
 
     if (!comment) {
@@ -367,10 +380,10 @@ const addResponseComment = async (req, res) => {
     if (!token) {
       return res.status(401).json("No estás autenticado para Responder!");
     }
-    const userInfo = jwt.verify(token, "jwtkey");
+    const userInfo = jwt.verify(token, JWT_SECRET);
 
     const response = await CommentsResponse.create({
-      comments: req.body.text,
+      comments: text,
       parentCommentId: commentId,
       uidComents: userInfo.id,
     });
@@ -391,9 +404,9 @@ const deleteResponse = async (req, res) => {
         .status(401)
         .json(" paso 1 No estás autenticado para eliminar la Respuesta!");
     }
-    const userInfo = jwt.verify(token, "jwtkey");
+    const userInfo = jwt.verify(token, JWT_SECRET);
     const userAdmin = userInfo.admin;
-    const repliestId = req.params.id;
+    const repliestId = req.params.replyId || req.params.id;
 
     const replie = await CommentsResponse.findOne({
       where: {
@@ -428,7 +441,7 @@ const deleteResponse = async (req, res) => {
 //! likes \\
 const addHeart = async (req, res) => {
   try {
-    const postId = req.body.postid;
+    const postId = req.body.postid || req.params.postId;
     const post = await Posts.findByPk(postId);
 
     if (!post) {
@@ -440,7 +453,18 @@ const addHeart = async (req, res) => {
     if (!token) {
       return res.status(401).json("No estás autenticado para dar like!");
     }
-    const userInfo = jwt.verify(token, "jwtkey");
+    const userInfo = jwt.verify(token, JWT_SECRET);
+
+    const existingHeart = await Heart.findOne({
+      where: {
+        postHeartId: postId,
+        userHeartId: userInfo.id,
+      },
+    });
+
+    if (existingHeart) {
+      return res.status(200).json(existingHeart);
+    }
 
     const heart = await Heart.create({
       heart: req.body.heart,
@@ -463,10 +487,8 @@ const deleteHeart = async (req, res) => {
         .status(401)
         .json(" paso 1 No estás autenticado para eliminar heart!");
     }
-    const userInfo = jwt.verify(token, "jwtkey");
-    const heartId = req.params.id;
-
-    console.log("!!!!! es " + heartId);
+    const userInfo = jwt.verify(token, JWT_SECRET);
+    const heartId = req.params.heartId || req.params.id;
 
     const heart = await Heart.findOne({
       where: {

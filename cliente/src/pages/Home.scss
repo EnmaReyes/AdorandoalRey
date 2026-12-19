@@ -1,44 +1,52 @@
-$backGround: #d7dbe4;
-$titulos: #285480;
-$butonColor: #285480;
-$parrafo: 'Open Sans',
-sans-serif;
-$titulo: 'Montserrat',
-sans-serif;
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+@use "../styles/breakpoints" as *;
+@mixin polka($size, $dot, $base, $accent) {
+  background: $base;
+  background-image: radial-gradient($accent $dot, transparent 0);
+  background-size: $size $size;
+  background-position: 0 -2.5px;
+}
 
 .home {
   width: 100%;
-  
-  @media(max-width: 768px) {
+}
+@include breakpoint-down(md) {
+  .home {
     width: 100%;
     margin: 0px;
     padding: 0px;
     overflow: none;
   }
-
-  .blogs-container {
+}
+.home .blogs-container {
+  width: 100%;
+  height: 600px;
+  background-image: url("../assets/background/blog.png");
+  background-size: cover;
+}
+@include breakpoint-down(md) {
+  .home .blogs-container {
     width: 100%;
-    height: 600px;
-    background-image: url("../assets/background/blog.png");
-    background-size: cover;
-
-    @media(max-width: 768px) {
-      width: 100%;
-      height: 30rem;
-    }
-
+    height: 30rem;
   }
-
-  .socials-cards {
-    // Ajustes para la sección de tarjetas sociales
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    @media(max-width: 768px) {
-      width: 100%;
-      height: auto;
-
-    }
+}
+.home .socials-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+@include breakpoint-down(md) {
+  .home .socials-cards {
+    width: 100%;
+    height: auto;
   }
+}
+.home .home-skeleton {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, #f8fafb 0%, #ffffff 100%);
 }

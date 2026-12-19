@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   FacebookShareButton,
@@ -34,21 +33,23 @@ const Share = ({ post }) => {
 
   return (
     <div className="custom-select-share">
-        <ul className="dropdown-menu-share">
-          {sharePlatforms.map(
-            ({ component: ShareButton, icon: ShareIcon, name }, index) => (
-              <li key={index} className={`dropdown-item${index + 1}`}>
-                <ShareButton
-                  url={url}
-                  quote={post?.title}
-                  hashtag="#AdorandoAlRey"
-                >
-                  <ShareIcon className="iconShare" />
-                </ShareButton>
-              </li>
-            ),
-          )}
-        </ul>
+      <ul className="dropdown-menu-share">
+        {sharePlatforms.map(
+          ({ component: ShareButton, icon: ShareIcon, name }, index) => (
+            <li key={name} className={`dropdown-item${index + 1}`}>
+              <ShareButton
+                url={url}
+                quote={post?.title}
+                hashtag="#AdorandoAlRey"
+                aria-label={`Compartir en ${name}`}
+                title={`Compartir en ${name}`}
+              >
+                <ShareIcon className="iconShare" />
+              </ShareButton>
+            </li>
+          ),
+        )}
+      </ul>
     </div>
   );
 };

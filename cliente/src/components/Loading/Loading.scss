@@ -1,217 +1,187 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+@use "../../styles/breakpoints" as *;
+@mixin polka($size, $dot, $base, $accent) {
+  background: $base;
+  background-image: radial-gradient($accent $dot, transparent 0);
+  background-size: $size $size;
+  background-position: 0 -2.5px;
+}
+
 $thickness : 5px;
 $duration : 2500;
 $delay : calc($duration / 6);
-
 .loader-conteiner {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    @mixin polka($size, $dot, $base, $accent) {
-        background: $base;
-        background-image: radial-gradient($accent $dot, transparent 0);
-        background-size: $size $size;
-        background-position: 0 -2.5px;
-    }
-
-    body {
-        background-color: #063567;
-        width: 100%;
-        height: 100vh;
-        margin: 0;
-
-    }
-
-    .bookshelf_wrapper {
-        position: relative;
-        top: 60%;
-        left: 50%;
-        transform: translate(-50%, 3rem);
-    }
-
-    .books_list {
-        margin: 0 auto;
-        width: 300px;
-        padding: 0;
-    }
-
-    .book_item {
-        position: absolute;
-        top: -120px;
-        box-sizing: border-box;
-        list-style: none;
-        width: 40px;
-        height: 120px;
-        opacity: 0;
-        background-color: #063567;
-        border: $thickness solid white;
-        transform-origin: bottom left;
-        transform: translateX(300px);
-        animation: travel #{$duration}ms linear infinite;
-
-        &.first {
-            top: -140px;
-            height: 140px;
-
-            &:before,
-            &:after {
-                content: '';
-                position: absolute;
-                top: 10px;
-                left: 0;
-                width: 100%;
-                height: $thickness;
-                background-color: white;
-            }
-
-            &:after {
-                top: initial;
-                bottom: 10px;
-            }
-        }
-
-        &.second,
-        &.fifth {
-
-            &:before,
-            &:after {
-                box-sizing: border-box;
-                content: '';
-                position: absolute;
-                top: 10px;
-                left: 0;
-                width: 100%;
-                height: calc($thickness*3.5);
-                border-top: $thickness solid white;
-                border-bottom: $thickness solid white;
-            }
-
-            &:after {
-                top: initial;
-                bottom: 10px;
-            }
-        }
-
-        &.third {
-
-            &:before,
-            &:after {
-                box-sizing: border-box;
-                content: '';
-                position: absolute;
-                top: 10px;
-                left: 9px;
-                width: 12px;
-                height: 12px;
-                border-radius: 50%;
-                border: $thickness solid white;
-            }
-
-            &:after {
-                top: initial;
-                bottom: 10px;
-            }
-        }
-
-        &.fourth {
-            top: -130px;
-            height: 130px;
-
-            &:before {
-                box-sizing: border-box;
-                content: '';
-                position: absolute;
-                top: 46px;
-                left: 0;
-                width: 100%;
-                height: calc($thickness*3.5);
-                border-top: $thickness solid white;
-                border-bottom: $thickness solid white;
-            }
-        }
-
-        &.fifth {
-            top: -100px;
-            height: 100px;
-        }
-
-        &.sixth {
-            top: -140px;
-            height: 140px;
-
-            &:before {
-                box-sizing: border-box;
-                content: '';
-                position: absolute;
-                bottom: 31px;
-                left: 0px;
-                width: 100%;
-                height: $thickness;
-                background-color: white;
-            }
-
-            &:after {
-                box-sizing: border-box;
-                content: '';
-                position: absolute;
-                bottom: 10px;
-                left: 9px;
-                width: 12px;
-                height: 12px;
-                border-radius: 50%;
-                border: $thickness solid white;
-            }
-        }
-
-        &:nth-child(2) {
-            animation-delay: #{$delay*1}ms;
-        }
-
-        &:nth-child(3) {
-            animation-delay: #{$delay*2}ms;
-        }
-
-        &:nth-child(4) {
-            animation-delay: #{$delay*3}ms;
-        }
-
-        &:nth-child(5) {
-            animation-delay: #{$delay*4}ms;
-        }
-
-        &:nth-child(6) {
-            animation-delay: #{$delay*5}ms;
-        }
-
-    }
-
-    .shelf {
-        width: 300px;
-        height: $thickness;
-        margin: 0 auto;
-        background-color: white;
-        position: relative;
-
-        &:before,
-        &:after {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            @include polka(10px, 30%, #063567, rgba(255, 255, 255, 0.5));
-            top: 200%;
-            left: 5%;
-            animation: move calc(($duration/ 10)ms) linear infinite;
-        }
-
-        &:after {
-            top: 400%;
-            left: 7.5%;
-        }
-
-    }
-
-    @keyframes move {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.loader-conteiner body {
+  background-color: #063567;
+  width: 100%;
+  height: 100vh;
+  margin: 0;
+}
+.loader-conteiner .bookshelf_wrapper {
+  position: relative;
+  top: 60%;
+  left: 50%;
+  transform: translate(-50%, 3rem);
+}
+.loader-conteiner .books_list {
+  margin: 0 auto;
+  width: 300px;
+  padding: 0;
+}
+.loader-conteiner .book_item {
+  position: absolute;
+  top: -120px;
+  box-sizing: border-box;
+  list-style: none;
+  width: 40px;
+  height: 120px;
+  opacity: 0;
+  background-color: #063567;
+  border: $thickness solid white;
+  transform-origin: bottom left;
+  transform: translateX(300px);
+  animation: travel #{$duration}ms linear infinite;
+}
+.loader-conteiner .book_item.first {
+  top: -140px;
+  height: 140px;
+}
+.loader-conteiner .book_item.first:before,
+.loader-conteiner .book_item.first:after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 100%;
+  height: $thickness;
+  background-color: white;
+}
+.loader-conteiner .book_item.first:after {
+  top: initial;
+  bottom: 10px;
+}
+.loader-conteiner .book_item.second:before,
+.loader-conteiner .book_item.second:after,
+.loader-conteiner .book_item.fifth:before,
+.loader-conteiner .book_item.fifth:after {
+  box-sizing: border-box;
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 100%;
+  height: calc($thickness*3.5);
+  border-top: $thickness solid white;
+  border-bottom: $thickness solid white;
+}
+.loader-conteiner .book_item.second:after,
+.loader-conteiner .book_item.fifth:after {
+  top: initial;
+  bottom: 10px;
+}
+.loader-conteiner .book_item.third:before,
+.loader-conteiner .book_item.third:after {
+  box-sizing: border-box;
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 9px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: $thickness solid white;
+}
+.loader-conteiner .book_item.third:after {
+  top: initial;
+  bottom: 10px;
+}
+.loader-conteiner .book_item.fourth {
+  top: -130px;
+  height: 130px;
+}
+.loader-conteiner .book_item.fourth:before {
+  box-sizing: border-box;
+  content: '';
+  position: absolute;
+  top: 46px;
+  left: 0;
+  width: 100%;
+  height: calc($thickness*3.5);
+  border-top: $thickness solid white;
+  border-bottom: $thickness solid white;
+}
+.loader-conteiner .book_item.fifth {
+  top: -100px;
+  height: 100px;
+}
+.loader-conteiner .book_item.sixth {
+  top: -140px;
+  height: 140px;
+}
+.loader-conteiner .book_item.sixth:before {
+  box-sizing: border-box;
+  content: '';
+  position: absolute;
+  bottom: 31px;
+  left: 0px;
+  width: 100%;
+  height: $thickness;
+  background-color: white;
+}
+.loader-conteiner .book_item.sixth:after {
+  box-sizing: border-box;
+  content: '';
+  position: absolute;
+  bottom: 10px;
+  left: 9px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: $thickness solid white;
+}
+.loader-conteiner .book_item:nth-child(2) {
+  animation-delay: #{$delay*1}ms;
+}
+.loader-conteiner .book_item:nth-child(3) {
+  animation-delay: #{$delay*2}ms;
+}
+.loader-conteiner .book_item:nth-child(4) {
+  animation-delay: #{$delay*3}ms;
+}
+.loader-conteiner .book_item:nth-child(5) {
+  animation-delay: #{$delay*4}ms;
+}
+.loader-conteiner .book_item:nth-child(6) {
+  animation-delay: #{$delay*5}ms;
+}
+.loader-conteiner .shelf {
+  width: 300px;
+  height: $thickness;
+  margin: 0 auto;
+  background-color: white;
+  position: relative;
+}
+.loader-conteiner .shelf:before,
+.loader-conteiner .shelf:after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  @include polka(10px, 30%, #063567, rgba(255, 255, 255, 0.5));
+  top: 200%;
+  left: 5%;
+  animation: move calc(($duration/ 10)ms) linear infinite;
+}
+.loader-conteiner .shelf:after {
+  top: 400%;
+  left: 7.5%;
+}
+@keyframes move {
 
         from {
             background-position-x: 0;
@@ -222,8 +192,7 @@ $delay : calc($duration / 6);
         }
 
     }
-
-    @keyframes travel {
+@keyframes travel {
 
         0% {
             opacity: 0;
@@ -282,72 +251,3 @@ $delay : calc($duration / 6);
         }
 
     }
-
-}
-
-//! Spiner loader\\
-
-.load-box {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    .load {
-        position: relative;
-        top: 0.8rem;
-        left: 0.9rem;
-        transform: translate(-50%, -50%);
-        /*change these sizes to fit into your project*/
-        width: 25px;
-        height: 25px;
-    }
-
-    .load hr {
-        border: 0;
-        margin: 0;
-        width: 40%;
-        height: 40%;
-        position: absolute;
-        border-radius: 50%;
-        animation: spin 2s ease infinite
-    }
-
-    .load :first-child {
-        background: #ba7738;
-        animation-delay: -1.5s
-    }
-
-    .load :nth-child(2) {
-        background: #dee2f0;
-        animation-delay: -1s
-    }
-
-    .load :nth-child(3) {
-        background: #f9cb80;
-        animation-delay: -0.5s
-    }
-
-    .load :last-child {
-        background: #4378a3
-    }
-
-    @keyframes spin {
-
-        0%,
-        100% {
-            transform: translate(0)
-        }
-
-        25% {
-            transform: translate(160%)
-        }
-
-        50% {
-            transform: translate(160%, 160%)
-        }
-
-        75% {
-            transform: translate(0, 160%)
-        }
-    }
-}

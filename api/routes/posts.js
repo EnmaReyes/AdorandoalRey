@@ -24,13 +24,13 @@ router.delete("/:id", deletePost);
 router.put("/:id", updatePost);
 
 // Comentarios
-router.post("/:id", addComments);
-router.delete("/:id/:id", deleteComments);
-router.post("/:id/response", addResponseComment);
-router.delete("/:id/response/:id", deleteResponse);
+router.post("/:postId", addComments);
+router.delete("/:postId/:commentId", deleteComments);
+router.post("/:postId/response", addResponseComment);
+router.delete("/:postId/response/:replyId", deleteResponse);
 
 // Likes
-router.post("/:id/:hearts", addHeart);
-router.delete("/:id/:hearts/:id", deleteHeart);
+router.post("/:postId/:hearts", addHeart);
+router.delete("/:postId/:hearts/:heartId", deleteHeart);
 
 module.exports = router;

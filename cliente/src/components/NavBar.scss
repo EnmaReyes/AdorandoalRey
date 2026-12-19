@@ -1,22 +1,13 @@
-// =============================
-// VARIABLES
-// =============================
-$bg-navbar: linear-gradient(90deg,
-  rgba(149, 149, 156, 1) 0%,
-  rgba(87, 87, 92, 1) 20%,
-  rgba(55, 55, 57, 0.94) 50%,
-  rgba(88, 88, 93, 1) 80%,
-  rgba(149, 149, 156, 1) 100%);
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+@use "../styles/breakpoints" as *;
+@mixin polka($size, $dot, $base, $accent) {
+  background: $base;
+  background-image: radial-gradient($accent $dot, transparent 0);
+  background-size: $size $size;
+  background-position: 0 -2.5px;
+}
 
-$font-title: 'Montserrat',
-sans-serif;
-$font-body: 'Open Sans',
-sans-serif;
-$mobile: 768px;
-
-// =============================
-// NAVBAR BASE
-// =============================
 #navbar {
   position: fixed;
   top: 0;
@@ -28,169 +19,136 @@ $mobile: 768px;
   z-index: 9999;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   overflow: visible;
-
-  .container-navbar {
-    width: 100%;
-    height: 100%;
-    padding: 0 15px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    overflow: visible;
-
-    // ----------------------------
-    // LOGO
-    // ----------------------------
-    .logo img {
-      width: 62px;
-      transition: transform 0.25s ease;
-
-      &:hover {
-        transform: scale(1.07);
-      }
-
-      @media (max-width: $mobile) {
-        display: none;
-      }
-    }
-
-    // ----------------------------
-    // SEARCH
-    // ----------------------------
-    .search-bar {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      height: 55px;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      z-index: 100;
-      overflow: visible;
-
-      @media (max-width: $mobile) {
-        width: auto;
-        height: 55px;
-      }
-    }
-
-    // ----------------------------
-    // BURGER BUTTON
-    // ----------------------------
-    .burguer {
-      @media (min-width: $mobile) {
-        display: none;
-      }
-    }
-
-    // ----------------------------
-    // LINKS DESKTOP
-    // ----------------------------
-    .links {
-      display: flex;
-      gap: 18px;
-      align-items: center;
-
-      a {
-        color: #fff;
-        font-size: 1.1rem;
-        font-family: $font-body;
-        transition: opacity 0.2s ease, transform 0.2s ease;
-
-        &:hover {
-          opacity: 0.7;
-          transform: translateY(-2px);
-        }
-      }
-
-      // ----------------------------
-      // MOBILE MENU
-      // ----------------------------
-      @media (max-width: $mobile) {
-        position: fixed;
-        top: 55px;
-        left: 0;
-        height: calc(100vh - 55px);
-        width: 70%;
-        background: rgba(30, 30, 30, 0.95);
-        padding: 1.5rem;
-        flex-direction: column;
-        align-items: flex-start;
-
-        transform: translateX(-100%);
-        transition: transform 0.4s ease-in-out;
-
-        &.active {
-          transform: translateX(0);
-        }
-
-        // Links animados
-        a {
-          font-size: 1.8rem;
-          margin: 10px 0;
-          font-family: $font-title;
-          opacity: 0;
-          transform: translateX(-20px);
-          animation: fadeIn 0.4s forwards;
-        }
-
-        a:nth-child(1) {
-          animation-delay: 0.1s;
-        }
-
-        a:nth-child(2) {
-          animation-delay: 0.2s;
-        }
-
-        a:nth-child(3) {
-          animation-delay: 0.3s;
-        }
-
-        a:nth-child(4) {
-          animation-delay: 0.4s;
-        }
-
-        a:nth-child(5) {
-          animation-delay: 0.5s;
-        }
-      }
-    }
-
-    // ----------------------------
-    // USER DROPDOWN
-    // ----------------------------
-    .custom-select-navbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-
-      span {
-        color: #fff;
-        font-size: 1rem;
-      }
-
-      .imgUSer {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        border: 2px solid #fff;
-        object-fit: cover;
-        box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-        transition: transform 0.25s ease;
-
-        &:hover {
-          transform: scale(1.05);
-        }
-      }
-    }
+}
+#navbar .container-navbar {
+  width: 100%;
+  height: 100%;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow: visible;
+}
+#navbar .container-navbar .logo img {
+  width: 62px;
+  transition: transform 0.25s ease;
+}
+#navbar .container-navbar .logo img:hover {
+  transform: scale(1.07);
+}
+@media (max-width: $mobile) {
+  #navbar .container-navbar .logo img {
+    display: none;
   }
 }
-
-// =============================
-// ANIMACIONES
-// =============================
+#navbar .container-navbar .search-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 55px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  z-index: 100;
+  overflow: visible;
+}
+@media (max-width: $mobile) {
+  #navbar .container-navbar .search-bar {
+    width: auto;
+    height: 55px;
+  }
+}
+@media (min-width: $mobile) {
+  #navbar .container-navbar .burguer {
+    display: none;
+  }
+}
+#navbar .container-navbar .links {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+#navbar .container-navbar .links a {
+  color: #fff;
+  font-size: 1.1rem;
+  font-family: $font-body;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+#navbar .container-navbar .links a:hover {
+  opacity: 0.7;
+  transform: translateY(-2px);
+}
+@media (max-width: $mobile) {
+  #navbar .container-navbar .links {
+    position: fixed;
+    top: 55px;
+    left: 0;
+    height: calc(100vh - 55px);
+    width: 70%;
+    background: rgba(30, 30, 30, 0.95);
+    padding: 1.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    transform: translateX(-100%);
+    transition: transform 0.4s ease-in-out;
+  }
+  #navbar .container-navbar .links.active {
+    transform: translateX(0);
+  }
+  #navbar .container-navbar .links a {
+    font-size: 1.8rem;
+    margin: 10px 0;
+    font-family: $font-title;
+    opacity: 0;
+    transform: translateX(-20px);
+    animation: fadeIn 0.4s forwards;
+  }
+  #navbar .container-navbar .links a:nth-child(1) {
+    animation-delay: 0.1s;
+  }
+  #navbar .container-navbar .links a:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  #navbar .container-navbar .links a:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  #navbar .container-navbar .links a:nth-child(4) {
+    animation-delay: 0.4s;
+  }
+  #navbar .container-navbar .links a:nth-child(5) {
+    animation-delay: 0.5s;
+  }
+}
+#navbar .container-navbar .user-menu {
+  position: relative;
+}
+#navbar .container-navbar .custom-select-navbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+}
+#navbar .container-navbar .custom-select-navbar span {
+  color: #fff;
+  font-size: 1rem;
+}
+#navbar .container-navbar .custom-select-navbar .imgUSer {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  object-fit: cover;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  transition: transform 0.25s ease;
+}
+#navbar .container-navbar .custom-select-navbar .imgUSer:hover {
+  transform: scale(1.05);
+}
 @keyframes fadeIn {
   to {
     opacity: 1;

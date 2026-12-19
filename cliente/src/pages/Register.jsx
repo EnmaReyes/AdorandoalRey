@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { useAuth } from "../context/userContext.js";
 import "./Register.scss";
 import logo from "../assets/logoblanco.png";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -9,9 +9,7 @@ import {
   faEye,
   faEyeSlash,
 } from "@fortawesome/free-solid-svg-icons";
-import {API_URL} from "../config.js";
-
-const URL = API_URL;
+import { getApiErrorMessage } from "../lib/normalize.js";
 
 const Register = () => {
   const [inputs, setInputs] = useState({
@@ -22,11 +20,14 @@ const Register = () => {
   const [error, setError] = useState(null);
   const [focus, setFocus] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { register } = useAuth();
 
   const hadleFocus = () => {
     setFocus(true);
   };
+
   const handleBlur = () => {
     setFocus(false);
   };
@@ -34,18 +35,21 @@ const Register = () => {
   const togglePasswordVisibility = () => {
     setShowPassword((prevShowPassword) => !prevShowPassword);
   };
-  const handlechange = (e) => {
-    setInputs((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+
+  const handlechange = (event) => {
+    setInputs((prev) => ({ ...prev, [event.target.name]: event.target.value }));
   };
 
-  const handlesubmit = async (e) => {
-    e.preventDefault();
-  
+  const handlesubmit = async (event) => {
+    event.preventDefault();
+
+    if (isSubmitting) return;
+
     if (!inputs.email || !inputs.password || !inputs.username) {
-      setError("complete todos los campos.");
+      setError("Complete todos los campos.");
       return;
     }
-  
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputs.email)) {
       setError("Ingrese un correo válido.");
       return;
@@ -55,12 +59,19 @@ const Register = () => {
       setError("Incluir al menos 6 caracteres en la Contraseña.");
       return;
     }
-  
+
+    setError(null);
+    setIsSubmitting(true);
+
     try {
-      await axios.post(`${URL}/api/auth/register`, inputs);
+      await register(inputs);
       navigate("/login");
     } catch (err) {
-      setError(err.response.data);
+      setError(
+        getApiErrorMessage(err, "No se pudo completar el registro."),
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -70,7 +81,7 @@ const Register = () => {
         <div className={`left ${focus ? "reduced-width" : ""}`}>
           <img src={logo} alt="Logo" />
           <Link className="inicio" to="/">
-            <button>
+            <button type="button">
               <FontAwesomeIcon icon={faArrowLeft} />
               <span> Inicio</span>
             </button>
@@ -80,7 +91,7 @@ const Register = () => {
         <div className="rigth">
           <div className="info-register">
             <h1>Registrarse</h1>
-            <form>
+            <form onSubmit={handlesubmit}>
               <input
                 required
                 type="email"
@@ -114,7 +125,9 @@ const Register = () => {
                   <FontAwesomeIcon icon={faEyeSlash} />
                 )}
               </a>
-              <button onClick={handlesubmit}>Registrar</button>
+              <button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Registrando..." : "Registrar"}
+              </button>
               {error && <p className="error">{error}</p>}
               <span>
                 ¿Posees cuenta? <Link to="/login">Iniciar Sesión</Link>

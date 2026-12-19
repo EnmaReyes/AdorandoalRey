@@ -1,13 +1,6 @@
-// ==================== VARIABLES ====================
-$primary-color: #1a5f7f;
-$secondary-color: #e67e22;
-$accent-color: #2e86ab;
-$error-color: #e74c3c;
-$white: #ffffff;
-$light-text: #7f8c8d;
-$border-light: #e0e6ed;
-
-// ==================== ANIMATIONS ====================
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+@use "../../styles/breakpoints" as *;
 @keyframes pulse {
   0%, 100% {
     opacity: 1;
@@ -18,7 +11,6 @@ $border-light: #e0e6ed;
     transform: scale(1.05);
   }
 }
-
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -27,139 +19,110 @@ $border-light: #e0e6ed;
     opacity: 1;
   }
 }
-
-// ==================== MIXINS ====================
-@mixin transition($property: all, $duration: 0.3s) {
-  transition: $property $duration cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@mixin shadow-soft {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-@mixin shadow-medium {
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-}
-
-// ==================== LIKES COMPONENT ====================
 .likes {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
   position: relative;
-
-  .counter {
-    position: absolute;
-    top: -10px;
-    right: -10px;
-    background: linear-gradient(135deg, $secondary-color, $accent-color);
-    color: $white;
-    border-radius: 50%;
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    font-weight: 700;
-    z-index: 10;
-    @include shadow-soft;
-    animation: fadeIn 0.3s ease-out;
-
-    .count {
-      margin: 0;
-      padding: 0;
-    }
-  }
-
-  a {
-    width: 40px;
-    height: 40px;
-    background-color: $white;
-    border: none;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 50%;
-    cursor: pointer;
-    @include transition(all, 0.3s);
-    @include shadow-soft;
-    position: relative;
-    overflow: hidden;
-    z-index: 1;
-
-    &:hover {
-      transform: translateY(-3px) scale(1.1);
-      @include shadow-medium;
-    }
-
-    &:active {
-      transform: scale(0.95);
-    }
-
-    svg {
-      width: 20px;
-      height: 20px;
-      @include transition(all, 0.3s);
-      z-index: 3;
-    }
-
-    .icon-chat {
-      color: $primary-color;
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    .heart {
-      color: $error-color;
-      animation: pulse 2s ease-in-out infinite;
-    }
-  }
 }
-
-// ==================== RESPONSIVE ====================
-@media (max-width: 768px) {
+.likes .counter {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: linear-gradient(135deg, $secondary-color, $accent-color);
+  color: $white;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  z-index: 10;
+  @include shadow-soft;
+  animation: fadeIn 0.3s ease-out;
+}
+.likes .counter .count {
+  margin: 0;
+  padding: 0;
+}
+.likes .like-button {
+  width: 40px;
+  height: 40px;
+  background-color: $white;
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  @include transition(all, 0.3s);
+  @include shadow-soft;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+.likes .like-button:hover {
+  transform: translateY(-3px) scale(1.1);
+  @include shadow-medium;
+}
+.likes .like-button:active {
+  transform: scale(0.95);
+}
+.likes .like-button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+.likes .like-button svg {
+  width: 20px;
+  height: 20px;
+  @include transition(all, 0.3s);
+  z-index: 3;
+}
+.likes .like-button .icon-chat {
+  color: $primary-color;
+  animation: pulse 2s ease-in-out infinite;
+}
+.likes .like-button .heart {
+  color: $error-color;
+  animation: pulse 2s ease-in-out infinite;
+}
+@include breakpoint-down(md) {
   .likes {
     gap: 0.3rem;
-
-    .counter {
-      width: 24px;
-      height: 24px;
-      font-size: 0.65rem;
-      top: -8px;
-      right: -8px;
-    }
-
-    a {
-      width: 36px;
-      height: 36px;
-
-      svg {
-        width: 18px;
-        height: 18px;
-      }
-    }
+  }
+  .likes .counter {
+    width: 24px;
+    height: 24px;
+    font-size: 0.65rem;
+    top: -8px;
+    right: -8px;
+  }
+  .likes .like-button {
+    width: 36px;
+    height: 36px;
+  }
+  .likes .like-button svg {
+    width: 18px;
+    height: 18px;
   }
 }
-
-@media (max-width: 480px) {
-  .likes {
-    .counter {
-      width: 20px;
-      height: 20px;
-      font-size: 0.6rem;
-      top: -6px;
-      right: -6px;
-    }
-
-    a {
-      width: 32px;
-      height: 32px;
-
-      svg {
-        width: 16px;
-        height: 16px;
-      }
-    }
+@include breakpoint-down(sm) {
+  .likes .counter {
+    width: 20px;
+    height: 20px;
+    font-size: 0.6rem;
+    top: -6px;
+    right: -6px;
+  }
+  .likes .like-button {
+    width: 32px;
+    height: 32px;
+  }
+  .likes .like-button svg {
+    width: 16px;
+    height: 16px;
   }
 }

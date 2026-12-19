@@ -1,11 +1,6 @@
-$backGround : #d7dbe4;
-$titulos: #285480;
-$butonColor: #285480;
-$parrafo: 'Open Sans',
-sans-serif;
-$titulo: 'Montserrat',
-sans-serif;
-
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+@use "../../styles/breakpoints" as *;
 .commentContainer {
   background-color: $backGround;
   padding: 15px;
@@ -13,260 +8,222 @@ sans-serif;
   box-shadow: 0px 3px 7px -2px rgba(0, 0, 0, 0.87);
   -webkit-box-shadow: 0px 3px 7px -2px rgba(0, 0, 0, 0.87);
   -moz-box-shadow: 0px 3px 7px -2px rgba(0, 0, 0, 0.87);
-
-  @media (max-width:768px) {
+}
+@include breakpoint-down(md) {
+  .commentContainer {
     margin-top: 5px;
   }
-
-  .commentsbox {
-    padding: 5px;
-    display: flex;
-    gap: 3;
-    margin-bottom: 2px;
-  }
-
-  .user {
-    display: flex;
-    align-items: start;
-    margin-top: 2px;
-
-    .nonimg {
-      color: #666d74;
-      padding: 0.8rem;
-      font-size: 2rem;
-      background-color: #fff;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-grow: 1;
-    }
-  }
-
-  .user img {
-    width: 55px;
-    height: 55px;
-    background-color: #fff;
-    border-radius: 50%;
-    overflow: hidden;
-    flex-grow: 1;
-    object-fit: cover;
-  }
-
-  .box {
-    display: block;
-    flex-grow: 2;
-    margin: 0px 0px 20px 0px;
-
-    .data-box {
-      width: 85%;
-      display: flex;
-      margin: 0px 10px;
-      background-color: #fff;
-      border-radius: 10px 10px 0px 0px;
-      gap: 10rem;
-
-      .name {
-        margin: 5px 10px 0px 10px;
-        font-family: $titulo;
-        font-size: 16px;
-        font-weight: bold;
-      }
-
-      .estado {
-        margin: auto;
-        font-size: 12px;
-        text-align: end;
-      }
-
-      @media (max-width:768px) {
-        gap: 1rem;
-      }
-    }
-
-    .comments {
-      width: 85%;
-      height: 100%;
-      background-color: #fff;
-      border-radius: 0px 0px 10px 10px;
-      margin: 0px 10px;
-      overflow: hidden;
-      box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
-      -webkit-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
-      -moz-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
-
-      p {
-        margin: 5px 10px;
-        text-decoration: none;
-        font-family: $parrafo;
-        font-weight: 500;
-        white-space: pre-line;
-        font-size: 17px;
-
-      }
-
-      .editIcon {
-        display: flex;
-        justify-content: flex-end;
-        align-items: end;
-        transform: translate(0%, 40%);
-        height: 25px;
-        color: #bbb6b6;
-        cursor: pointer;
-
-        span {
-          transition: 0.2s ease-out;
-        }
-
-        span:hover {
-          color: $butonColor;
-        }
-
-        span:active {
-          transform: scale(0.95);
-        }
-
-        p {
-          margin: 0px;
-          margin-right: 10px;
-          cursor: pointer;
-          font-size: 18px;
-          color: #bbb6b6;
-          transition: 0.2s ease-out;
-
-        }
-
-        .faReply {
-          margin: 0px 5px;
-          margin-right: 10px;
-        }
-
-        p:hover {
-          color: $butonColor;
-
-        }
-
-        p:active {
-          transform: scale(0.90);
-        }
-
-      }
-
-    }
-  }
-
-  //! Respuestas de Comentarios 
-
-  .replies {
-    position: relative;
-    left: 18%;
-    width: 78%;
-    width: 78%;
-    padding: 5px;
-    display: flex;
-    gap: 3;
-
-    .user-replies {
-      display: flex;
-      align-items: start;
-      margin-top: 2px;
-    }
-
-    .user-replies img,
-    .icon-replies {
-      width: 40px;
-      height: 40px;
-      background-color: #fff;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-grow: 1;
-      object-fit: cover;
-    }
-
-    .box-replies {
-      display: block;
-      flex-grow: 2;
-      margin: 0px 0px 20px 0px;
-
-      .name-replies {
-        width: 85%;
-        display: flex;
-        margin: 0px 10px;
-        font-weight: bold;
-        background-color: #fff;
-        border-radius: 10px 10px 0px 0px;
-
-        p {
-          margin: 0px 10px;
-          font-family: $titulo;
-          font-size: 16px;
-        }
-      }
-
-      .comments-replies {
-        width: 85%;
-        height: 100%;
-        background-color: #fff;
-        border-radius: 0px 0px 10px 10px;
-        margin: 0px 10px;
-        overflow: hidden;
-        box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
-        -webkit-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
-        -moz-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
-
-        p {
-          margin: 5px 10px;
-          text-decoration: none;
-          font-family: $parrafo;
-          font-weight: 500;
-          white-space: pre-line;
-          font-size: 17px;
-
-        }
-
-        .editIcon-replies {
-          display: flex;
-          justify-content: flex-end;
-          transform: translate(0%, 40%);
-          height: 25px;
-
-          p {
-            justify-content: space-around;
-            width: 3%;
-            cursor: pointer;
-            font-size: 18px;
-            color: #bbb6b6;
-            transition: 0.2s ease-in-out;
-          }
-
-          p:hover {
-            font-size: 20px;
-            color: $butonColor;
-
-          }
-        }
-      }
-    }
-
-  }
-
-  .resposes {
-    position: relative;
-    left: 08%;
-    width: 78%;
-    height: 100%;
-    background-color: $backGround;
+}
+.commentContainer .comment-empty {
+  margin: 0.5rem 0 1rem;
+  font-family: $parrafo;
+  color: #4d4d4d;
+}
+.commentContainer .commentsbox {
+  padding: 5px;
+  display: flex;
+  gap: 3;
+  margin-bottom: 2px;
+}
+.commentContainer .user {
+  display: flex;
+  align-items: start;
+  margin-top: 2px;
+}
+.commentContainer .user .nonimg {
+  color: #666d74;
+  padding: 0.8rem;
+  font-size: 2rem;
+  background-color: #fff;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-grow: 1;
+}
+.commentContainer .user img {
+  width: 55px;
+  height: 55px;
+  background-color: #fff;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-grow: 1;
+  object-fit: cover;
+}
+.commentContainer .box {
+  display: block;
+  flex-grow: 2;
+  margin: 0px 0px 20px 0px;
+}
+.commentContainer .box .data-box {
+  width: 85%;
+  display: flex;
+  margin: 0px 10px;
+  background-color: #fff;
+  border-radius: 10px 10px 0px 0px;
+  gap: 10rem;
+}
+.commentContainer .box .data-box .name {
+  margin: 5px 10px 0px 10px;
+  font-family: $titulo;
+  font-size: 16px;
+  font-weight: bold;
+}
+.commentContainer .box .data-box .estado {
+  margin: auto;
+  font-size: 12px;
+  text-align: end;
+}
+@include breakpoint-down(md) {
+  .commentContainer .box .data-box {
+    gap: 1rem;
   }
 }
-
-
+.commentContainer .box .comments {
+  width: 85%;
+  height: 100%;
+  background-color: #fff;
+  border-radius: 0px 0px 10px 10px;
+  margin: 0px 10px;
+  overflow: hidden;
+  box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
+  -webkit-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
+  -moz-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
+}
+.commentContainer .box .comments p {
+  margin: 5px 10px;
+  text-decoration: none;
+  font-family: $parrafo;
+  font-weight: 500;
+  white-space: pre-line;
+  font-size: 17px;
+}
+.commentContainer .box .comments .editIcon {
+  display: flex;
+  justify-content: flex-end;
+  align-items: end;
+  transform: translate(0%, 40%);
+  height: 25px;
+  color: #bbb6b6;
+  cursor: pointer;
+}
+.commentContainer .box .comments .editIcon span {
+  transition: 0.2s ease-out;
+}
+.commentContainer .box .comments .editIcon span:hover {
+  color: $butonColor;
+}
+.commentContainer .box .comments .editIcon span:active {
+  transform: scale(0.95);
+}
+.commentContainer .box .comments .editIcon p {
+  margin: 0px;
+  margin-right: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  color: #bbb6b6;
+  transition: 0.2s ease-out;
+}
+.commentContainer .box .comments .editIcon .faReply {
+  margin: 0px 5px;
+  margin-right: 10px;
+}
+.commentContainer .box .comments .editIcon p:hover {
+  color: $butonColor;
+}
+.commentContainer .box .comments .editIcon p:active {
+  transform: scale(0.90);
+}
+.commentContainer .replies {
+  position: relative;
+  left: 18%;
+  width: 78%;
+  width: 78%;
+  padding: 5px;
+  display: flex;
+  gap: 3;
+}
+.commentContainer .replies .user-replies {
+  display: flex;
+  align-items: start;
+  margin-top: 2px;
+}
+.commentContainer .replies .user-replies img,
+.commentContainer .replies .icon-replies {
+  width: 40px;
+  height: 40px;
+  background-color: #fff;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-grow: 1;
+  object-fit: cover;
+}
+.commentContainer .replies .box-replies {
+  display: block;
+  flex-grow: 2;
+  margin: 0px 0px 20px 0px;
+}
+.commentContainer .replies .box-replies .name-replies {
+  width: 85%;
+  display: flex;
+  margin: 0px 10px;
+  font-weight: bold;
+  background-color: #fff;
+  border-radius: 10px 10px 0px 0px;
+}
+.commentContainer .replies .box-replies .name-replies p {
+  margin: 0px 10px;
+  font-family: $titulo;
+  font-size: 16px;
+}
+.commentContainer .replies .box-replies .comments-replies {
+  width: 85%;
+  height: 100%;
+  background-color: #fff;
+  border-radius: 0px 0px 10px 10px;
+  margin: 0px 10px;
+  overflow: hidden;
+  box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
+  -webkit-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
+  -moz-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
+}
+.commentContainer .replies .box-replies .comments-replies p {
+  margin: 5px 10px;
+  text-decoration: none;
+  font-family: $parrafo;
+  font-weight: 500;
+  white-space: pre-line;
+  font-size: 17px;
+}
+.commentContainer .replies .box-replies .comments-replies .editIcon-replies {
+  display: flex;
+  justify-content: flex-end;
+  transform: translate(0%, 40%);
+  height: 25px;
+}
+.commentContainer .replies .box-replies .comments-replies .editIcon-replies p {
+  justify-content: space-around;
+  width: 3%;
+  cursor: pointer;
+  font-size: 18px;
+  color: #bbb6b6;
+  transition: 0.2s ease-in-out;
+}
+.commentContainer .replies .box-replies .comments-replies .editIcon-replies p:hover {
+  font-size: 20px;
+  color: $butonColor;
+}
+.commentContainer .resposes {
+  position: relative;
+  left: 08%;
+  width: 78%;
+  height: 100%;
+  background-color: $backGround;
+}
 .commentContainer .input {
   margin: 0px;
   display: flex;
   flex-direction: column;
   align-self: flex-end;
-
-
 }
-
 .commentContainer textarea {
   overflow: hidden;
   margin: 25px 0px 0px 0px;
@@ -281,16 +238,15 @@ sans-serif;
   box-sizing: content-box;
   resize: none;
   outline: none;
-
-  @media (max-width:768px) {
+}
+@include breakpoint-down(md) {
+  .commentContainer textarea {
     align-content: center;
     padding: 0px 10px;
     width: 15rem;
     font-size: 15px;
-
   }
 }
-
 .barra-inferior {
   display: flex;
   align-self: flex-end;
@@ -302,13 +258,13 @@ sans-serif;
   box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
   -webkit-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
   -moz-box-shadow: 0px 4px 4px -2px rgba(0, 0, 0, 0.84);
-
-  @media (max-width:768px) {
+}
+@include breakpoint-down(md) {
+  .barra-inferior {
     padding: 5px 10px;
     width: 15rem;
   }
 }
-
 .commentContainer button {
   align-self: flex-end;
   width: max-content;
@@ -320,32 +276,25 @@ sans-serif;
   border-radius: 15px;
   transition: 0.3s ease-in-out;
 }
-
 .commentContainer .button {
   color: $butonColor;
   background-color: #fff;
-
 }
-
 .commentContainer .button:active {
   transform: scale(0.95);
 }
-
 .commentContainer .disabled {
-
   cursor: not-allowed;
 }
-
 .login {
   display: flex;
   justify-content: center;
   font-size: 16px;
   font-family: $parrafo;
-
-  b {
-    margin: 5px;
-    font-family: $titulo;
-    color: $butonColor;
-    font-weight: bolder;
-  }
+}
+.login b {
+  margin: 5px;
+  font-family: $titulo;
+  color: $butonColor;
+  font-weight: bolder;
 }

@@ -1,17 +1,13 @@
-// ==================== VARIABLES ====================
-$primary-color: #1a5f7f;
-$secondary-color: #e67e22;
-$accent-color: #2e86ab;
-$light-bg: #f8fafb;
-$dark-text: #2c3e50;
-$light-text: #7f8c8d;
-$border-light: #e0e6ed;
-$white: #ffffff;
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+@use "../styles/breakpoints" as *;
+@mixin polka($size, $dot, $base, $accent) {
+  background: $base;
+  background-image: radial-gradient($accent $dot, transparent 0);
+  background-size: $size $size;
+  background-position: 0 -2.5px;
+}
 
-$font-primary: 'Open Sans', sans-serif;
-$font-title: 'Montserrat', sans-serif;
-
-// ==================== ANIMATIONS ====================
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -22,7 +18,6 @@ $font-title: 'Montserrat', sans-serif;
     transform: translateY(0);
   }
 }
-
 @keyframes scaleIn {
   from {
     opacity: 0;
@@ -33,384 +28,323 @@ $font-title: 'Montserrat', sans-serif;
     transform: scale(1);
   }
 }
-
-// ==================== MIXINS ====================
-@mixin transition($property: all, $duration: 0.3s) {
-  transition: $property $duration cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@mixin shadow-soft {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-@mixin shadow-medium {
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-}
-
-@mixin shadow-hover {
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.16);
-}
-
-@mixin flex-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-// ==================== EDIT USER CONTAINER ====================
 .contenedor {
   display: flex;
   flex-direction: column;
   width: 100%;
   background: linear-gradient(135deg, $light-bg 0%, $white 100%);
   min-height: 100vh;
-
-  // ================== HEADER IMAGE ==================
-  .gbEdit {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-
-    @media (max-width: 768px) {
-      height: 150px;
-    }
-
-    @media (max-width: 480px) {
-      height: 120px;
-    }
-  }
-
-  // ================== EDIT BOX WRAPPER ==================
-  .edit-box {
-    display: flex;
-    flex-direction: row;
-    position: relative;
-    top: -60px;
-    gap: 2rem;
-    padding: 0 2rem;
-    margin-bottom: 2rem;
-    animation: fadeInUp 0.6s ease-out;
-
-    @media (max-width: 768px) {
-      flex-direction: column;
-      top: -40px;
-      padding: 0 1.5rem;
-      gap: 1.5rem;
-    }
-
-    @media (max-width: 480px) {
-      top: -30px;
-      padding: 0 1rem;
-      gap: 1rem;
-    }
-
-    // ================== LEFT CARD - PROFILE ==================
-    .caja-left {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      width: 35%;
-      background: $white;
-      border-radius: 12px;
-      padding: 2rem;
-      @include shadow-medium;
-      flex-shrink: 0;
-
-      @media (max-width: 768px) {
-        width: 100%;
-      }
-
-      // ---- PHOTO SECTION ----
-      .photo {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        gap: 1.5rem;
-
-        // ---- UPLOAD BUTTON ----
-        .preview-change {
-          @include flex-center;
-          width: 50px;
-          height: 50px;
-          border: 2px solid $border-light;
-          border-radius: 50%;
-          background: linear-gradient(135deg, $secondary-color, $accent-color);
-          cursor: pointer;
-          @include transition(all, 0.3s);
-          @include shadow-soft;
-          z-index: 10;
-          margin-bottom: 0.5rem;
-
-          &:hover {
-            border-color: $secondary-color;
-            @include shadow-medium;
-            transform: scale(1.1);
-          }
-
-          .icon {
-            color: $white;
-            font-size: 1.8rem;
-            @include transition(transform, 0.3s);
-          }
-
-          &:hover .icon {
-            transform: scale(1.2);
-          }
-        }
-
-        // ---- PROFILE IMAGE ----
-        .preview-img,
-        .preview-undifined {
-          @include flex-center;
-          width: 150px;
-          height: 150px;
-          border: 3px solid $border-light;
-          border-radius: 50%;
-          background-color: $light-bg;
-          overflow: hidden;
-          @include shadow-medium;
-
-          img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-          }
-
-          svg {
-            width: 60px;
-            height: 60px;
-            color: $light-text;
-          }
-        }
-
-        // ---- USERNAME ----
-        h1 {
-          font-family: $font-title;
-          font-size: 1.6rem;
-          color: $primary-color;
-          margin: 1rem 0 0 0;
-          text-align: center;
-          font-weight: 700;
-        }
-      }
-
-      // ---- INFO BOX ----
-      .info-box {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        margin-top: 1.5rem;
-        border-top: 2px solid $border-light;
-        padding-top: 1.5rem;
-
-        h1 {
-          font-family: $font-primary;
-          font-size: 0.95rem;
-          color: $light-text;
-          margin: 0.5rem 0;
-          text-align: center;
-          font-weight: 500;
-        }
-      }
-    }
-
-    // ================== RIGHT CARD - FORM ==================
-    .caja-rigth {
-      width: 65%;
-      background: $white;
-      border-radius: 12px;
-      padding: 2rem;
-      @include shadow-medium;
-      animation: scaleIn 0.6s ease-out 0.1s both;
-
-      @media (max-width: 768px) {
-        width: 100%;
-      }
-
-      // ---- FORM SECTION ----
-      .form-box {
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
-
-        // ---- FORM INPUTS ----
-        .formulario {
-          display: flex;
-          flex-direction: column;
-          gap: 1.5rem;
-
-          .input-group {
-            position: relative;
-
-            &__input {
-              width: 100%;
-              padding: 0.9rem 1rem;
-              font-family: $font-primary;
-              font-size: 1rem;
-              color: $dark-text;
-              border: 2px solid $border-light;
-              border-radius: 8px;
-              background: $light-bg;
-              outline: none;
-              @include transition(all, 0.3s);
-
-              &:focus {
-                border-color: $secondary-color;
-                background: $white;
-                @include shadow-soft;
-              }
-
-              &:disabled {
-                opacity: 0.6;
-                cursor: not-allowed;
-              }
-            }
-
-            &__label {
-              position: absolute;
-              top: 0;
-              left: 10px;
-              translate: 0 -14px;
-              padding: 0 5px;
-              background: $white;
-              color: $secondary-color;
-              font-family: $font-title;
-              font-size: 0.85rem;
-              font-weight: 600;
-              pointer-events: none;
-              @include transition(all, 0.3s);
-            }
-
-            &__input:focus + &__label,
-            &__input:valid + &__label {
-              color: $secondary-color;
-            }
-          }
-        }
-
-        // ---- BUTTONS ----
-        .buttons {
-          display: flex;
-          gap: 1rem;
-          justify-content: flex-end;
-          margin-top: 1rem;
-          padding-top: 1.5rem;
-          border-top: 2px solid $border-light;
-
-          @media (max-width: 480px) {
-            flex-direction: column;
-          }
-
-          span {
-            font-family: $font-title;
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: $dark-text;
-          }
-
-          button {
-            padding: 0.9rem 1.8rem;
-            border: none;
-            border-radius: 8px;
-            font-family: $font-title;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            @include transition(all, 0.3s);
-            @include shadow-soft;
-
-            &:hover {
-              transform: translateY(-2px);
-              @include shadow-medium;
-            }
-
-            &:active {
-              transform: scale(0.98);
-            }
-
-            &.upload {
-              background: linear-gradient(135deg, $secondary-color, $accent-color);
-              color: $white;
-
-              &:hover {
-                background: linear-gradient(135deg, $accent-color, $secondary-color);
-              }
-            }
-
-            &.delete {
-              background: $light-bg;
-              color: $light-text;
-
-              &:hover {
-                background: $border-light;
-                color: $dark-text;
-              }
-            }
-          }
-
-          @media (max-width: 480px) {
-            button {
-              width: 100%;
-            }
-          }
-        }
-      }
-    }
+}
+.contenedor .edit-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 60vh;
+  margin-top: 55px;
+  padding: 2rem;
+  font-family: $font-primary;
+  color: $dark-text;
+}
+.contenedor .gbEdit {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+@include breakpoint-down(md) {
+  .contenedor .gbEdit {
+    height: 150px;
   }
 }
-
-// ==================== RESPONSIVE ADJUSTMENTS ====================
-@media (max-width: 768px) {
+@include breakpoint-down(sm) {
+  .contenedor .gbEdit {
+    height: 120px;
+  }
+}
+.contenedor .edit-box {
+  display: flex;
+  flex-direction: row;
+  position: relative;
+  top: -60px;
+  gap: 2rem;
+  padding: 0 2rem;
+  margin-bottom: 2rem;
+  animation: fadeInUp 0.6s ease-out;
+}
+@include breakpoint-down(md) {
+  .contenedor .edit-box {
+    flex-direction: column;
+    top: -40px;
+    padding: 0 1.5rem;
+    gap: 1.5rem;
+  }
+}
+@include breakpoint-down(sm) {
+  .contenedor .edit-box {
+    top: -30px;
+    padding: 0 1rem;
+    gap: 1rem;
+  }
+}
+.contenedor .edit-box .caja-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 35%;
+  background: $white;
+  border-radius: 12px;
+  padding: 2rem;
+  @include shadow-medium;
+  flex-shrink: 0;
+}
+@include breakpoint-down(md) {
+  .contenedor .edit-box .caja-left {
+    width: 100%;
+  }
+}
+.contenedor .edit-box .caja-left .photo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  gap: 1.5rem;
+}
+.contenedor .edit-box .caja-left .photo .preview-change {
+  @include flex-center;
+  width: 50px;
+  height: 50px;
+  border: 2px solid $border-light;
+  border-radius: 50%;
+  background: linear-gradient(135deg, $secondary-color, $accent-color);
+  cursor: pointer;
+  @include transition(all, 0.3s);
+  @include shadow-soft;
+  z-index: 10;
+  margin-bottom: 0.5rem;
+}
+.contenedor .edit-box .caja-left .photo .preview-change:hover {
+  border-color: $secondary-color;
+  @include shadow-medium;
+  transform: scale(1.1);
+}
+.contenedor .edit-box .caja-left .photo .preview-change .icon {
+  color: $white;
+  font-size: 1.8rem;
+  @include transition(transform, 0.3s);
+}
+.contenedor .edit-box .caja-left .photo .preview-change:hover .icon {
+  transform: scale(1.2);
+}
+.contenedor .edit-box .caja-left .photo .preview-img,
+.contenedor .edit-box .caja-left .photo .preview-undifined {
+  @include flex-center;
+  width: 150px;
+  height: 150px;
+  border: 3px solid $border-light;
+  border-radius: 50%;
+  background-color: $light-bg;
+  overflow: hidden;
+  @include shadow-medium;
+}
+.contenedor .edit-box .caja-left .photo .preview-img img,
+.contenedor .edit-box .caja-left .photo .preview-undifined img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.contenedor .edit-box .caja-left .photo .preview-img svg,
+.contenedor .edit-box .caja-left .photo .preview-undifined svg {
+  width: 60px;
+  height: 60px;
+  color: $light-text;
+}
+.contenedor .edit-box .caja-left .photo h1 {
+  font-family: $font-title;
+  font-size: 1.6rem;
+  color: $primary-color;
+  margin: 1rem 0 0 0;
+  text-align: center;
+  font-weight: 700;
+}
+.contenedor .edit-box .caja-left .info-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 1.5rem;
+  border-top: 2px solid $border-light;
+  padding-top: 1.5rem;
+}
+.contenedor .edit-box .caja-left .info-box h1 {
+  font-family: $font-primary;
+  font-size: 0.95rem;
+  color: $light-text;
+  margin: 0.5rem 0;
+  text-align: center;
+  font-weight: 500;
+}
+.contenedor .edit-box .caja-rigth {
+  width: 65%;
+  background: $white;
+  border-radius: 12px;
+  padding: 2rem;
+  @include shadow-medium;
+  animation: scaleIn 0.6s ease-out 0.1s both;
+}
+@include breakpoint-down(md) {
+  .contenedor .edit-box .caja-rigth {
+    width: 100%;
+  }
+}
+.contenedor .edit-box .caja-rigth .form-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.contenedor .edit-box .caja-rigth .form-box .formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.contenedor .edit-box .caja-rigth .form-box .formulario .input-group {
+  position: relative;
+}
+.contenedor .edit-box .caja-rigth .form-box .formulario .input-group__input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  font-family: $font-primary;
+  font-size: 1rem;
+  color: $dark-text;
+  border: 2px solid $border-light;
+  border-radius: 8px;
+  background: $light-bg;
+  outline: none;
+  @include transition(all, 0.3s);
+}
+.contenedor .edit-box .caja-rigth .form-box .formulario .input-group__input:focus {
+  border-color: $secondary-color;
+  background: $white;
+  @include shadow-soft;
+}
+.contenedor .edit-box .caja-rigth .form-box .formulario .input-group__input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.contenedor .edit-box .caja-rigth .form-box .formulario .input-group__label {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  translate: 0 -14px;
+  padding: 0 5px;
+  background: $white;
+  color: $secondary-color;
+  font-family: $font-title;
+  font-size: 0.85rem;
+  font-weight: 600;
+  pointer-events: none;
+  @include transition(all, 0.3s);
+}
+.contenedor .edit-box .caja-rigth .form-box .formulario .input-group__input:focus + .contenedor .edit-box .caja-rigth .form-box .formulario .input-group__label,
+.contenedor .edit-box .caja-rigth .form-box .formulario .input-group__input:valid + .contenedor .edit-box .caja-rigth .form-box .formulario .input-group__label {
+  color: $secondary-color;
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid $border-light;
+}
+@include breakpoint-down(sm) {
+  .contenedor .edit-box .caja-rigth .form-box .buttons {
+    flex-direction: column;
+  }
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons span {
+  font-family: $font-title;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: $dark-text;
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons button {
+  padding: 0.9rem 1.8rem;
+  border: none;
+  border-radius: 8px;
+  font-family: $font-title;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  @include transition(all, 0.3s);
+  @include shadow-soft;
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons button:hover {
+  transform: translateY(-2px);
+  @include shadow-medium;
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons button:active {
+  transform: scale(0.98);
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons button.upload {
+  background: linear-gradient(135deg, $secondary-color, $accent-color);
+  color: $white;
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons button.upload:hover {
+  background: linear-gradient(135deg, $accent-color, $secondary-color);
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons button.delete {
+  background: $light-bg;
+  color: $light-text;
+}
+.contenedor .edit-box .caja-rigth .form-box .buttons button.delete:hover {
+  background: $border-light;
+  color: $dark-text;
+}
+@include breakpoint-down(sm) {
+  .contenedor .edit-box .caja-rigth .form-box .buttons button {
+    width: 100%;
+  }
+}
+@include breakpoint-down(md) {
   .contenedor {
     padding-bottom: 2rem;
-
-    .edit-box {
-      .caja-left,
-      .caja-rigth {
-        padding: 1.5rem;
-      }
-    }
+  }
+  .contenedor .edit-box .caja-left,
+  .contenedor .edit-box .caja-rigth {
+    padding: 1.5rem;
   }
 }
-
-@media (max-width: 480px) {
-  .contenedor {
-    .edit-box {
-      .caja-left {
-        width: 100%;
-
-        .photo {
-          .preview-img,
-          .preview-undifined {
-            width: 120px;
-            height: 120px;
-
-            svg {
-              width: 50px;
-              height: 50px;
-            }
-          }
-
-          h1 {
-            font-size: 1.3rem;
-          }
-        }
-      }
-
-      .caja-rigth {
-        width: 100%;
-        padding: 1rem;
-
-        .formulario {
-          gap: 1.2rem;
-        }
-      }
-    }
+@include breakpoint-down(sm) {
+  .contenedor .edit-box .caja-left {
+    width: 100%;
+  }
+  .contenedor .edit-box .caja-left .photo .preview-img,
+  .contenedor .edit-box .caja-left .photo .preview-undifined {
+    width: 120px;
+    height: 120px;
+  }
+  .contenedor .edit-box .caja-left .photo .preview-img svg,
+  .contenedor .edit-box .caja-left .photo .preview-undifined svg {
+    width: 50px;
+    height: 50px;
+  }
+  .contenedor .edit-box .caja-left .photo h1 {
+    font-size: 1.3rem;
+  }
+  .contenedor .edit-box .caja-rigth {
+    width: 100%;
+    padding: 1rem;
+  }
+  .contenedor .edit-box .caja-rigth .formulario {
+    gap: 1.2rem;
   }
 }
