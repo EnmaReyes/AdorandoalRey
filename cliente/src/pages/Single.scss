@@ -1,101 +1,260 @@
-$backGround : #dee2f0;
-$titulos: #285480;
-$butonColor: #285480;
-$parrafo: 'Open Sans',
+// ==================== VARIABLES ====================
+$primary-color: #1a5f7f;
+$secondary-color: #e67e22;
+$accent-color: #2e86ab;
+$light-bg: #f8fafb;
+$dark-text: #2c3e50;
+$light-text: #7f8c8d;
+$border-light: #e0e6ed;
+$white: #ffffff;
+$success-color: #27ae60;
+$error-color: #e74c3c;
+
+$font-primary: 'Open Sans',
 sans-serif;
-$titulo: 'Montserrat',
+$font-title: 'Montserrat',
 sans-serif;
 
-.sinlge-contain {
+// ==================== ANIMATIONS ====================
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleImage {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ==================== MIXINS ====================
+@mixin transition($property: all, $duration: 0.3s) {
+  transition: $property $duration cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@mixin shadow-soft {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+@mixin shadow-medium {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+@mixin shadow-hover {
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.16);
+}
+
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// ==================== SINGLE CONTAINER ====================
+.single-contain {
   width: 100%;
   overflow: hidden;
+  background: $white;
 
-  @media(max-width: 768px) {
+  @media (max-width: 768px) {
     width: 100%;
-    margin: 0px;
-    padding: 0px;
+    margin: 0;
+    padding: 0;
     overflow: hidden;
   }
 
+  // ================== ERROR STATE ==================
+  .single-error {
+    @include flex-center;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100vh;
+    background: linear-gradient(135deg, $light-bg 0%, $white 100%);
+    gap: 2rem;
+    padding: 2rem;
+    margin-top: 55px;
+    text-align: center;
+
+    h2 {
+      font-family: $font-title;
+      font-size: 2.5rem;
+      color: $error-color;
+      margin: 0;
+    }
+
+    p {
+      font-family: $font-primary;
+      font-size: 1.1rem;
+      color: $light-text;
+      max-width: 500px;
+    }
+
+    button {
+      padding: 0.8rem 2rem;
+      background: linear-gradient(135deg, $secondary-color, $accent-color);
+      color: $white;
+      border: none;
+      border-radius: 8px;
+      font-family: $font-primary;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      @include transition(all, 0.3s);
+      @include shadow-soft;
+
+      &:hover {
+        transform: translateY(-2px);
+        @include shadow-hover;
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+    }
+  }
+
+  // ================== LOADING SPINNER ==================
+  .loading {
+    @include flex-center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9998;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba($primary-color, 0.95), rgba($accent-color, 0.95));
+    backdrop-filter: blur(4px);
+  }
+
+  // ================== POST IMAGE ==================
   .postImg {
     width: 100%;
     height: 100vh;
     object-fit: cover;
-    box-shadow: 0px 3px 18px -8px rgba(2, 17, 119, 0.48);
-    margin-top: 3rem;
-    transition: all 0.6s ease-in-out; // Animación suave
+    @include shadow-medium;
+    margin-top: 55px;
+    @include transition(all, 0.6s);
     transform-origin: center center;
 
+    &.scroll {
+      height: 60vh;
+      transform: scale(1.02);
+    }
+
     @media (max-width: 768px) {
-      height: 400px; // base en mobile
+      height: 350px;
+      margin-top: 55px;
+
+      &.scroll {
+        height: 200px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      height: 250px;
+
+      &.scroll {
+        height: 150px;
+      }
     }
   }
 
-  &.scroll {
-    transform: scale(1.2); // aumenta tamaño al hacer scroll
-  }
-
-  .postImg.scroll {
-    height: 60vh; // altura final
-  }
-
-  .loading {
-    display: flex;
-    position: fixed;
-    justify-content: center;
-    align-items: center;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    background-color: #063567;
-    margin: 0;
-    padding: 0;
-  }
-
-  .scroll {
-
-    @media(max-width: 768px) {
-      margin-top: 9rem;
-      object-fit: contain !important;
-      height: auto;
-    }
-  }
-
+  // ================== SINGLE CONTENT WRAPPER ==================
   .single {
     display: flex;
     width: 100%;
+    background: linear-gradient(135deg, $white 0%, $light-bg 100%);
 
-    @media(max-width: 768px) {
-      display: flex;
+    @media (max-width: 768px) {
       flex-direction: column;
       width: 100%;
-      padding: 0px;
-      margin: 0px;
-
+      padding: 0;
+      margin: 0;
     }
 
+    // ================== CONTENT ==================
     .content {
       display: flex;
       flex-direction: column;
       margin: 3rem 2rem;
-      width: 60%;
+      width: 65%;
+      animation: fadeInUp 0.6s ease-out;
 
-      @media(max-width: 768px) {
-        width: 100%;
-        padding: 0px;
-        margin: 0px;
-
+      @media (max-width: 1024px) {
+        width: 70%;
       }
 
-      //escucharnos
-      .box-icon {
-        background-color: $backGround;
-        width: fit-content;
-        border-radius: 15px;
+      @media (max-width: 768px) {
+        width: 100%;
+        padding: 1.5rem;
         margin: 0;
+      }
+
+      @media (max-width: 480px) {
+        padding: 1rem;
+      }
+
+      // ================== BOX ICONS (Links) ==================
+      .box-icon {
+        background: linear-gradient(135deg, $white 0%, #f5f7fa 100%);
+        border: 1.5px solid $border-light;
+        width: fit-content;
+        border-radius: 12px;
+        margin: 1.5rem 0 0 0;
         align-self: flex-end;
-        padding: 0.5rem;
-        box-shadow: 0 4px 4px -2px rgba(0, 0, 0, 0.84);
+        padding: 1rem;
+        @include shadow-soft;
+        @include transition(all, 0.3s);
+
+        &:hover {
+          @include shadow-medium;
+          transform: translateY(-4px);
+        }
 
         .icon {
           display: flex;
@@ -103,15 +262,15 @@ sans-serif;
           justify-content: center;
           align-items: center;
 
-
           ul {
             display: flex;
-            justify-content: center; // centrado horizontal
+            justify-content: center;
             align-items: center;
-            gap: 10px; // espacio entre íconos
+            gap: 12px;
             padding: 0;
             margin: 0;
             list-style: none;
+            flex-wrap: wrap;
           }
 
           li {
@@ -119,61 +278,60 @@ sans-serif;
           }
 
           .icon-podimo {
-            width: 23px;
-            height: 23px;
-            margin-top: 2px;
-            filter: brightness(0);
-            transition: .5s;
-            border-radius: 8px;
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            filter: grayscale(100%);
+            @include transition(filter, 0.3s);
           }
 
-          // Estilos generales para todos los íconos
+          // Social icon buttons
           ul li a {
-            width: 35px;
-            height: 35px;
-            margin: 0 5px;
-            background-color: #fff;
-            text-align: center;
-            line-height: 35px; // igual a height para centrar verticalmente
-            font-size: 25px;
-            display: flex; // flex para centrar dentro
-            justify-content: center;
-            align-items: center;
+            width: 40px;
+            height: 40px;
+            background-color: $white;
+            border: 2px solid $border-light;
+            @include flex-center;
             border-radius: 50%;
             position: relative;
             overflow: hidden;
             z-index: 1;
             cursor: pointer;
-            transition: .5s;
+            @include transition(all, 0.3s);
+            @include shadow-soft;
 
+            &:hover {
+              border-color: transparent;
+              @include shadow-medium;
+              transform: translateY(-4px) scale(1.1);
+            }
 
-            // Ícono interior
             .icon,
             .icon-podimo {
-              transition: .5s;
+              @include transition(all, 0.4s);
               z-index: 3;
-              color: #262626;
+              color: $dark-text;
             }
 
             &:hover .icon {
-              color: #fff;
-              transform: rotateY(360deg);
+              color: $white;
+              transform: rotateY(360deg) scale(1.2);
             }
 
             &:hover .icon-podimo {
-              transform: rotateY(360deg);
-              filter: brightness(1) invert(0);
+              transform: rotateY(360deg) scale(1.2);
+              filter: grayscale(0%) invert(1);
             }
 
-            // Fondo de hover
+            // Animated background
             &::before {
-              content: "";
+              content: '';
               position: absolute;
               top: 100%;
               left: 0;
               width: 100%;
               height: 100%;
-              transition: .5s;
+              @include transition(top, 0.4s);
               z-index: 2;
             }
 
@@ -182,85 +340,169 @@ sans-serif;
             }
           }
 
-          // Colores de fondo individuales
+          // Individual platform colors
           ul li:nth-child(1) a::before {
-            background: rgb(7, 104, 4); // Spotify
+            background: linear-gradient(135deg, #1DB954, #1ed760);
           }
 
           ul li:nth-child(2) a::before {
-            background: #d81507; // Youtube
+            background: linear-gradient(135deg, #c41e3a, #ff0000);
           }
 
           ul li:nth-child(3) a::before {
-            background: #794CF8; // Podimo
+            background: linear-gradient(135deg, #517829, #599e3c);
+          }
+        }
+
+        @media (max-width: 768px) {
+          align-self: flex-start;
+        }
+      }
+
+      // ================== TITLE ==================
+      .titulo {
+        margin-top: 1.5rem;
+        font-family: $font-title;
+        font-size: 2.8rem;
+        color: $primary-color;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.5px;
+        animation: slideInDown 0.6s ease-out;
+
+        @media (max-width: 1024px) {
+          font-size: 2.4rem;
+        }
+
+        @media (max-width: 768px) {
+          font-size: 2rem;
+          margin-top: 1rem;
+        }
+
+        @media (max-width: 480px) {
+          font-size: 1.5rem;
+        }
+      }
+
+      // ================== BOX PARAGRAPHS ==================
+      .box-parrafo {
+        margin: 2rem 0;
+        background-color: $white;
+        border-radius: 8px;
+        border-left: 4px solid $secondary-color;
+        padding: 2rem;
+        @include shadow-soft;
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+
+        @media (max-width: 768px) {
+          margin: 1.5rem 0;
+          padding: 1.5rem;
+        }
+
+        @media (max-width: 480px) {
+          padding: 1rem;
+          border-left-width: 3px;
+        }
+
+        .post-content {
+          font-family: $font-primary;
+          font-size: 1.08rem;
+          line-height: 1.8;
+          color: $dark-text;
+          text-align: justify;
+          margin: 0;
+          word-break: break-word;
+
+          // Estilos para elementos dentro del contenido HTML
+          p {
+            margin-bottom: 1.5rem;
+            color: $light-text;
+
+            &:last-child {
+              margin-bottom: 0;
+            }
+          }
+
+          h2,
+          h3,
+          h4 {
+            font-family: $font-title;
+            color: $primary-color;
+            margin: 1.5rem 0 1rem 0;
+            font-weight: 600;
+          }
+
+          a {
+            color: $secondary-color;
+            font-weight: 600;
+            text-decoration: none;
+            @include transition(color, 0.2s);
+
+            &:hover {
+              color: $accent-color;
+              text-decoration: underline;
+            }
+          }
+
+          blockquote {
+            border-left: 4px solid $secondary-color;
+            padding-left: 1.5rem;
+            margin: 1.5rem 0;
+            color: $light-text;
+            font-style: italic;
+            background: rgba($secondary-color, 0.05);
+            padding: 1rem;
+            border-radius: 4px;
+          }
+
+          @media (max-width: 768px) {
+            font-size: 1rem;
+          }
+
+          @media (max-width: 480px) {
+            font-size: 0.95rem;
+            text-align: left;
           }
         }
       }
 
-      .titulo {
-        margin-top: 2rem;
-        font-family: $titulo;
-        font-size: 50px;
-        color: #070707;
-        text-align: start;
-
-        @media(max-width: 768px) {
-          font-size: 40px;
-          margin-top: 2rem;
-          margin-left: 1rem;
-        }
-      }
-
-      .box-parrafo {
-        margin: 20px 0px;
-        background-color: #fff;
-
-        @media(max-width: 768px) {
-          margin-top: 1rem;
-        }
-      }
-
-      #parafos {
-        font-size: large;
-        font-family: $parrafo;
-        text-align: justify;
-        background-color: #fff;
-        margin: 15px 15px;
-
-
-        @media(max-width: 768px) {
-          font-size: 1rem;
-        }
-      }
-
+      // ================== BARRA CONTAIN ==================
       .barra-contain {
         display: flex;
         align-items: center;
-        width: 100%;
-        background-color: $backGround;
-        border-radius: 0 0 15px 15px;
-        box-shadow: 0 4px 4px -2px rgba(0, 0, 0, 0.84);
-        z-index: 0;
-        padding: 0.3rem 0;
+        width: 95%;
+        background: linear-gradient(135deg, $primary-color 0%, $accent-color 100%);
+        border-radius: 12px;
+        @include shadow-medium;
+        z-index: 10;
+        padding: 1.5rem;
+        animation: slideInDown 0.8s ease-out 0.4s both;
+
+        @media (max-width: 768px) {
+          flex-direction: column;
+          gap: 1.5rem;
+          padding: 1.5rem;
+        }
 
         .barra-data {
           display: flex;
-          justify-content: space-between; // user left - social right
+          justify-content: space-between;
           align-items: center;
           width: 100%;
+          gap: 2rem;
 
-          /* MOBILE: apilado */
           @media (max-width: 768px) {
             flex-direction: column;
-            gap: 1rem;
+            gap: 1.5rem;
           }
 
-          /* ---------------- USER ---------------- */
+          // ================== USER INFO ==================
           .user {
             display: flex;
             align-items: center;
-            gap: 0.8rem;
+            gap: 1rem;
             width: 100%;
+            flex-grow: 1;
 
             @media (max-width: 768px) {
               justify-content: center;
@@ -269,94 +511,128 @@ sans-serif;
             }
 
             .imgUser {
-              width: 50px;
-              height: 50px;
+              width: 60px;
+              height: 60px;
               border-radius: 50%;
               object-fit: cover;
+              border: 3px solid $white;
+              @include shadow-soft;
+              flex-shrink: 0;
+              @include transition(transform, 0.3s);
 
-              @media (min-width: 769px) {
-                width: 70px;
-                height: 70px;
+              &:hover {
+                transform: scale(1.1);
+              }
+
+              @media (max-width: 768px) {
+                width: 50px;
+                height: 50px;
               }
             }
 
             .info {
               display: flex;
               flex-direction: column;
-              width: auto;
+              gap: 0.3rem;
+              flex-grow: 1;
 
               .name {
-                font-family: $parrafo;
-                font-size: 1rem;
-                font-weight: bolder;
+                font-family: $font-title;
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: $white;
 
-                @media (min-width: 769px) {
-                  font-size: 1.2rem;
+                @media (max-width: 768px) {
+                  font-size: 1rem;
                 }
               }
 
-              .p {
-                margin: 0;
-                font-size: 0.8rem;
-
-                @media (min-width: 769px) {
-                  font-size: 0.9rem;
-                }
+              .date-info {
+                font-family: $font-primary;
+                font-size: 0.85rem;
+                color: rgba($white, 0.9);
               }
 
               @media (max-width: 768px) {
-                width: 100%;
                 text-align: center;
               }
             }
 
+            // ================== EDIT/DELETE BUTTONS ==================
             .edit {
               display: flex;
-              gap: 10px;
-              font-size: 20px;
+              gap: 0.8rem;
+              flex-shrink: 0;
 
               .editar,
               .delete {
-                width: 30px;
-                height: 30px;
-                background-color: #fff;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+                background-color: $white;
+                border: none;
                 border-radius: 50%;
                 cursor: pointer;
-                transition: 0.2s ease-out;
-                display: flex;
-                align-items: center;
-                justify-content: center;
+                @include flex-center;
+                @include transition(all, 0.2s);
+                @include shadow-soft;
+                color: $primary-color;
+
+                &:hover {
+                  background-color: $secondary-color;
+                  color: $white;
+                  transform: translateY(-3px);
+                  @include shadow-medium;
+                }
+
+                &:active {
+                  transform: scale(0.95);
+                }
 
                 .fonticon {
-                  transition: 0.1s;
+                  font-size: 1.5rem;
+                  @include transition(transform, 0.2s);
                 }
 
                 &:active .fonticon {
-                  transform: scale(0.9);
-                }
-
-                &:hover {
-                  color: $butonColor;
+                  transform: scale(0.85);
                 }
               }
 
+              .delete {
+                color: $error-color;
+
+                &:hover {
+                  background-color: $error-color;
+                  color: $white;
+                }
+              }
+
+              .link {
+                text-decoration: none;
+                display: contents;
+              }
+
               @media (max-width: 768px) {
-                margin: 0.2rem 0;
+                justify-content: center;
+                width: 100%;
               }
             }
           }
 
-          /* ---------------- SOCIAL ICONS ---------------- */
+          // ================== SOCIAL ICONS ==================
           .social-icon {
             display: flex;
             justify-content: flex-end;
             align-items: center;
-            width: 100%;
-            z-index: 0;
+            width: auto;
+
+            flex-shrink: 0;
 
             @media (max-width: 768px) {
               justify-content: center;
-              margin-bottom: 0.8rem;
+              width: 100%;
+              padding-bottom: 2rem;
             }
 
             .icons {
@@ -364,62 +640,76 @@ sans-serif;
                 display: flex;
                 padding: 0;
                 margin: 0;
-                gap: 0.5rem;
+                gap: 1rem;
+                list-style: none;
+                flex-wrap: wrap;
+                justify-content: center;
 
                 li {
                   list-style: none;
 
-                  a {
-                    width: 35px;
-                    height: 35px;
-                    background-color: #fff;
-                    text-align: center;
-                    font-size: 22px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
+                  .social-btn {
+                    width: 40px;
+                    height: 40px;
+                    background-color: $white;
+                    border: none;
+                    @include flex-center;
+                    font-size: 1.2rem;
                     border-radius: 50%;
                     position: relative;
                     overflow: hidden;
                     cursor: pointer;
+                    @include transition(all, 0.3s);
+                    @include shadow-soft;
+                    color: $primary-color;
 
-                    &:before {
-                      content: "";
-                      position: absolute;
-                      top: 100%;
-                      left: 0;
-                      width: 100%;
-                      height: 100%;
-                      transition: 0.7s;
-                      z-index: 1;
+                    &:hover {
+                      transform: translateY(-3px) scale(1.1);
+                      @include shadow-medium;
                     }
 
-                    &:hover:before {
-                      top: 0;
+                    &:active {
+                      transform: scale(0.95);
                     }
 
-                    /* iconos dentro */
                     .icon-chat,
-                    .chat,
-                    .heart {
-                      position: relative;
-                      top: 5px;
-                      transition: 0.7s;
-                      margin-bottom: 0.5rem;
-                    }
-
-                    .heart {
-                      color: #ce0505;
+                    .chat {
+                      @include transition(transform, 0.4s);
+                      color: $primary-color;
                     }
 
                     .chat {
-                      color: #262626;
+                      color: $secondary-color;
                       transform: rotateY(360deg);
                     }
+                  }
 
-                    .icon-chat {
-                      color: #262626;
-                      transform: rotateY(360deg);
+                  a {
+                    width: 40px;
+                    height: 40px;
+                    background-color: $white;
+                    border: none;
+                    @include flex-center;
+                    font-size: 1.2rem;
+                    border-radius: 50%;
+                    cursor: pointer;
+                    @include transition(all, 0.3s);
+                    @include shadow-soft;
+                    text-decoration: none;
+                    color: $primary-color;
+
+                    &:hover {
+                      transform: translateY(-3px) scale(1.1);
+                      @include shadow-medium;
+                    }
+
+                    &:active {
+                      transform: scale(0.95);
+                    }
+
+                    .heart {
+                      color: $error-color;
+                      font-size: 1.3rem;
                     }
                   }
                 }
@@ -428,10 +718,38 @@ sans-serif;
           }
         }
       }
-
-
-
     }
 
+    // ================== MENU SIDEBAR ==================
+    .menu {
+      width: 30%;
+      padding: 2rem 2rem 2rem 0;
+      animation: fadeInUp 0.8s ease-out 0.3s both;
+
+      @media (max-width: 1024px) {
+        width: 30%;
+      }
+
+      @media (max-width: 768px) {
+        width: 100%;
+        padding: 1.5rem;
+      }
+
+      @media (max-width: 480px) {
+        padding: 1rem;
+      }
+    }
+  }
+}
+
+// ==================== RESPONSIVE ADJUSTMENTS ====================
+@media (max-width: 768px) {
+  .single-contain .single {
+    .content {
+      .barra-contain {
+        margin: 0 -1.5rem -1.5rem -1.5rem;
+        border-radius: 0 0 12px 12px;
+      }
+    }
   }
 }

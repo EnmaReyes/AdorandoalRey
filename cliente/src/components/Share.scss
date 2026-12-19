@@ -8,92 +8,74 @@ sans-serif;
 
 .custom-select-share {
     display: flex;
-    position: relative;
+    align-items: center;
+    justify-content: center;
 
-    .dropselector-share {
-        width: 35px;
-        height: 35px;
-        background-color: #fff;
-        text-align: center;
-        line-height: 0px;
-        font-size: 30px;
-        margin: 0 8px;
-        display: block;
-        border-radius: 50%;
-        position: relative;
-        overflow: hidden;
-        z-index: 1;
-
-        .icon {
-            position: relative;
-            color: #262626;
-            transition: 0.7s;
-            z-index: 3;
-
-            @media screen and (max-width: 768px) {
-                font-size: 24px;
-            }
-        }
-
-        .share {
-            position: relative;
-            transition: 0.7s;
-            z-index: 3;
-            transform: rotateY(360deg);
-        }
-    }
-}
-
-//! Campo de links para compartir
-
-button {
-    border: none;
-    cursor: pointer;
 }
 
 .dropdown-menu-share {
     list-style: none;
-    position: absolute;
-    top: 3rem;
-    right: 8rem;
-    border-radius: 15px;
-    padding: 0px;
-    margin: 0px;
-    display: flex;
-    gap: 5px;
-    width: 100%;
-
-    @media (max-width:768px) {
-        top: 4rem;
-        right: 10.5rem;
-    }
+    width: max-content;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(40, 84, 128, 0.08);
+    border-radius: 12px;
+    position: fixed;
+    top: 80%;
+    left: 60%;
+    align-items: center;
+    justify-items: center;
 
     li {
-        position: relative;
         display: flex;
-        justify-content: center;
         align-items: center;
-        padding: 0;
+        justify-content: center;
+        padding: 0.5rem 0;
         margin: 0;
-        list-style: none;
+        width: 48px;
+        height: 48px;
+        z-index: 1000;
+
+        &.empty {
+            background: transparent;
+            pointer-events: none;
+        }
 
         .iconShare {
-            width: 45px;
-            height: 45px;
-            font-size: 50px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            transition: 0.3s ease-in;
-            display: flex;
-            justify-content: center;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            display: inline-flex;
             align-items: center;
+            justify-content: center;
         }
 
         .iconShare:hover {
-            box-shadow: 0px 0px 8px #182540;
+            box-shadow: 0 4px 10px rgba(24, 37, 64, 0.18);
+            transform: translateY(-2px);
         }
 
         .iconShare:active {
-            transform: scale(0.9);
+            transform: scale(0.95);
+        }
+    }
+}
+
+/* Responsive: reduce tamaño en pantallas pequeñas */
+@media (max-width: 480px) {
+    .dropdown-menu-share {
+        top: 72%;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .dropdown-menu-share li {
+        width: 40px;
+        height: 40px;
+
+        .iconShare {
+            width: 36px;
+            height: 36px;
         }
     }
 }

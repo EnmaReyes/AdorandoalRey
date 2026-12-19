@@ -1,19 +1,29 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider, Outlet } from "react-router-dom";
 //? import rutas\\
-import Register from "./pages/Register";
-import Single from "./pages/Single";
-import Write from "./pages/Write";
-import Login from "./pages/Login";
-import Home from "./pages/Home";
+import { Loading } from "./components/Loading/Loading.jsx";
 import NavBar from "./components/NavBar";
 import Footer from "./components/Footer";
-import Blogs from "./pages/Blogs";
-import Aboutme from "./pages/Aboutme";
-import EditUser from "./pages/EditUser";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 import ScrollToTop from "./components/ScrollToTop";
+
+// Carga diferida por ruta para reducir el bundle inicial
+const Register = lazy(() => import("./pages/Register"));
+const Single = lazy(() => import("./pages/Single"));
+const Write = lazy(() => import("./pages/Write"));
+const Login = lazy(() => import("./pages/Login"));
+const Home = lazy(() => import("./pages/Home"));
+const Blogs = lazy(() => import("./pages/Blogs"));
+const Aboutme = lazy(() => import("./pages/Aboutme"));
+const EditUser = lazy(() => import("./pages/EditUser"));
+
+const withSuspense = (Component) => (
+  <Suspense fallback={<Loading />}>
+    <Component />
+  </Suspense>
+);
 
 //! Rutas de las Paginas \\
 const Layout = () => {
@@ -34,37 +44,37 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: <Home />,
+        element: withSuspense(Home),
       },
       {
         path: "/write",
-        element: <Write />,
+        element: withSuspense(Write),
       },
       {
         path: "/post/:id",
-        element: <Single />,
+        element: withSuspense(Single),
       },
       {
         path: "/edit",
-        element: <EditUser />,
+        element: withSuspense(EditUser),
       },
       {
         path: "/blogs",
-        element: <Blogs />,
+        element: withSuspense(Blogs),
       },
       {
         path: "/aboutme",
-        element: <Aboutme />,
+        element: withSuspense(Aboutme),
       },
     ],
   },
   {
     path: "/register",
-    element: <Register />,
+    element: withSuspense(Register),
   },
   {
     path: "/login",
-    element: <Login />,
+    element: withSuspense(Login),
   },
   //! Rutas de las Paginas \\
 ]);

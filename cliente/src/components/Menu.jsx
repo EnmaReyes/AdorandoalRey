@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Menu.scss";
-import {API_URL} from "../config.js";
+import { API_URL } from "../config.js";
 
 const URL = API_URL;
 
@@ -31,17 +31,17 @@ const Menu = () => {
   return (
     <div className="menu">
       <h1>Temas Relacionados</h1>
-    <div className="blogs">
-      {selectedPosts.map((post) => (
-        <div className="blog" key={post?.id}>
-        <Link className="link" to={`/post/${post?.id}`}>
-          <div className="post">
-            <img src={post?.img} alt="img" />
-            <h2 className="hiden">{post?.title}</h2>
+      <div className="blogs">
+        {selectedPosts.map((post) => (
+          <div className="blog" key={post?.id}>
+            <Link className="link" to={`/post/${post?.id}`}>
+              <div className="post">
+                <img src={post?.img} alt="img" />
+                <h2 className="hiden">{post?.title}</h2>
+              </div>
+            </Link>
           </div>
-        </Link>
-        </div>
-      ))}
+        ))}
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import axios from "axios";
 import React, { useContext, useEffect, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faImage, faUser } from "@fortawesome/free-solid-svg-icons";
+import { FaImage, FaUser } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import "./EditUser.scss";
 import gbEdit from "../assets/background/bg-editing.jfif";
@@ -89,7 +88,7 @@ const EditUser = () => {
             name: formData.name,
             lastName: formData.lastName,
           },
-          { withCredentials: true }
+          { withCredentials: true },
         );
 
         //! Notificación de éxito
@@ -100,7 +99,7 @@ const EditUser = () => {
             success: "Cambios exitosos",
             error: "Error al actualizar los datos",
           },
-          toastpromise // estilo
+          toastpromise, // estilo
         );
 
         await promise;
@@ -129,7 +128,7 @@ const EditUser = () => {
                 onChange={handleFileChange}
               />
               <label className="submit" htmlFor="file">
-                <FontAwesomeIcon className="icon" icon={faImage} />
+                <FaImage className="icon" />
               </label>
             </div>
 
@@ -144,7 +143,7 @@ const EditUser = () => {
               </div>
             ) : (
               <div className="preview-undifined">
-                <FontAwesomeIcon className="icon" icon={faUser} />
+                <FaUser className="icon" />
               </div>
             )}
 

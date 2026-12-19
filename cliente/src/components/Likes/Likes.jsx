@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faHeart } from "@fortawesome/free-solid-svg-icons";
+import { FaHeart } from "react-icons/fa";
 import axios from "axios";
-import "./Likes.scss"
+import "./Likes.scss";
 import { API_URL } from "../../config";
-
 
 const URL = API_URL;
 const Likes = ({ postid, currentUser }) => {
@@ -19,15 +17,15 @@ const Likes = ({ postid, currentUser }) => {
       try {
         const res = await axios.get(`${URL}/api/posts/${postid}`);
         const userLiked = res.data.hearts.some(
-          (heart) => heart.userHearts.id === currentUser?.id
+          (heart) => heart.userHearts.id === currentUser?.id,
         );
         setHeart(userLiked);
 
         if (userLiked) {
           setHeartId(
             res.data.hearts.find(
-              (heart) => heart.userHearts.id === currentUser?.id
-            )?.id
+              (heart) => heart.userHearts.id === currentUser?.id,
+            )?.id,
           );
         }
         setCountHearts(res.data.hearts?.length);
@@ -55,13 +53,13 @@ const Likes = ({ postid, currentUser }) => {
         const response = await axios.post(
           `${URL}/api/posts/${postid}/${hearts}`,
           { heart: hearts, postid },
-          { withCredentials: true }
+          { withCredentials: true },
         );
         const res = await axios.get(`${URL}/api/posts/${postid}`);
         setHeartId(
           res.data.hearts.find(
-            (heart) => heart.userHearts.id === currentUser?.id
-          )?.id
+            (heart) => heart.userHearts.id === currentUser?.id,
+          )?.id,
         );
         setHeart(true);
         setCountHearts((prevCount) => prevCount + 1);
@@ -78,13 +76,12 @@ const Likes = ({ postid, currentUser }) => {
   console.log();
   return (
     <div>
-      <div  className="likes">
-        <p className="counter"> {countHearts >= 1 && <p className="count">{countHearts}</p>}</p>
+      <div className="likes">
+        <p className="counter">
+          {countHearts >= 1 && <p className="count">{countHearts}</p>}
+        </p>
         <a onClick={currentUser && handleHeart}>
-          <FontAwesomeIcon
-            className={!heart ? "icon-chat" : "heart"}
-            icon={faHeart}
-          />
+          <FaHeart className={!heart ? "icon-chat" : "heart"} />
         </a>
       </div>
     </div>

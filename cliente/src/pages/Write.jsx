@@ -12,9 +12,7 @@ import {
 } from "../components/toastConfig/toastconfigs.jsx";
 import inicio from "../assets/logoblanco.png";
 import podimo from "../assets/podimoIcon.png";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCirclePlus, faImage } from "@fortawesome/free-solid-svg-icons";
-import { faSpotify, faYoutube } from "@fortawesome/free-brands-svg-icons";
+import { FaPlus, FaImage, FaSpotify, FaYoutube } from "react-icons/fa";
 import { SpineLoader } from "../components/Loading/Loading.jsx";
 import { API_URL } from "../config.js";
 
@@ -31,7 +29,7 @@ const Write = () => {
   const [previewUrl, setPreviewUrl] = useState(null); // <- Vista previa segura
   const [date, setDate] = useState(state?.date || "");
   const [socialLinks, setSocialLinks] = useState(
-    state?.links || { spotify: "", youtobe: "", podimo: "" }
+    state?.links || { spotify: "", youtobe: "", podimo: "" },
   );
 
   const modules = {
@@ -121,7 +119,7 @@ const Write = () => {
           success: () => `${postData.title} subido exitosamente`,
           error: (res) => res?.message || "Error al subir el Blog",
         },
-        toastpromise
+        toastpromise,
       );
 
       await request;
@@ -158,10 +156,10 @@ const Write = () => {
 
               <label htmlFor="file" className="file">
                 <span className="add-image">
-                  <FontAwesomeIcon icon={faImage} />
+                  <FaImage />
                 </span>
                 <span className="add-buton">
-                  <FontAwesomeIcon icon={faCirclePlus} />
+                  <FaPlus />
                 </span>
               </label>
             </div>
@@ -191,7 +189,7 @@ const Write = () => {
           <div className="menu-write">
             <div className="item-write">
               <div className="spotify">
-                <FontAwesomeIcon icon={faSpotify} size="2x" />
+                <FaSpotify size="2x" />
                 <input
                   type="text"
                   placeholder="https://spotify.com"
@@ -201,7 +199,7 @@ const Write = () => {
               </div>
 
               <div className="youtobe">
-                <FontAwesomeIcon icon={faYoutube} size="2x" />
+                <FaYoutube size="2x" />
                 <input
                   type="text"
                   placeholder="https://youtube.com"

@@ -1,261 +1,416 @@
-$backGround : #d7dbe4;
-$titulos: #285480;
-$butonColor: #285480;
-$parrafo: 'Open Sans',
-sans-serif;
-$titulo: 'Montserrat',
-sans-serif;
+// ==================== VARIABLES ====================
+$primary-color: #1a5f7f;
+$secondary-color: #e67e22;
+$accent-color: #2e86ab;
+$light-bg: #f8fafb;
+$dark-text: #2c3e50;
+$light-text: #7f8c8d;
+$border-light: #e0e6ed;
+$white: #ffffff;
 
+$font-primary: 'Open Sans', sans-serif;
+$font-title: 'Montserrat', sans-serif;
+
+// ==================== ANIMATIONS ====================
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// ==================== MIXINS ====================
+@mixin transition($property: all, $duration: 0.3s) {
+  transition: $property $duration cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@mixin shadow-soft {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+@mixin shadow-medium {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+@mixin shadow-hover {
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.16);
+}
+
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// ==================== EDIT USER CONTAINER ====================
 .contenedor {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    margin-top: 3rem;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: linear-gradient(135deg, $light-bg 0%, $white 100%);
+  min-height: 100vh;
 
-    .gbEdit {
-        width: 100%;
-        height: 15rem;
-        object-fit: cover;
+  // ================== HEADER IMAGE ==================
+  .gbEdit {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+
+    @media (max-width: 768px) {
+      height: 150px;
     }
+
+    @media (max-width: 480px) {
+      height: 120px;
+    }
+  }
+
+  // ================== EDIT BOX WRAPPER ==================
+  .edit-box {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    top: -60px;
+    gap: 2rem;
+    padding: 0 2rem;
+    margin-bottom: 2rem;
+    animation: fadeInUp 0.6s ease-out;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      top: -40px;
+      padding: 0 1.5rem;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 480px) {
+      top: -30px;
+      padding: 0 1rem;
+      gap: 1rem;
+    }
+
+    // ================== LEFT CARD - PROFILE ==================
+    .caja-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 35%;
+      background: $white;
+      border-radius: 12px;
+      padding: 2rem;
+      @include shadow-medium;
+      flex-shrink: 0;
+
+      @media (max-width: 768px) {
+        width: 100%;
+      }
+
+      // ---- PHOTO SECTION ----
+      .photo {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        gap: 1.5rem;
+
+        // ---- UPLOAD BUTTON ----
+        .preview-change {
+          @include flex-center;
+          width: 50px;
+          height: 50px;
+          border: 2px solid $border-light;
+          border-radius: 50%;
+          background: linear-gradient(135deg, $secondary-color, $accent-color);
+          cursor: pointer;
+          @include transition(all, 0.3s);
+          @include shadow-soft;
+          z-index: 10;
+          margin-bottom: 0.5rem;
+
+          &:hover {
+            border-color: $secondary-color;
+            @include shadow-medium;
+            transform: scale(1.1);
+          }
+
+          .icon {
+            color: $white;
+            font-size: 1.8rem;
+            @include transition(transform, 0.3s);
+          }
+
+          &:hover .icon {
+            transform: scale(1.2);
+          }
+        }
+
+        // ---- PROFILE IMAGE ----
+        .preview-img,
+        .preview-undifined {
+          @include flex-center;
+          width: 150px;
+          height: 150px;
+          border: 3px solid $border-light;
+          border-radius: 50%;
+          background-color: $light-bg;
+          overflow: hidden;
+          @include shadow-medium;
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+
+          svg {
+            width: 60px;
+            height: 60px;
+            color: $light-text;
+          }
+        }
+
+        // ---- USERNAME ----
+        h1 {
+          font-family: $font-title;
+          font-size: 1.6rem;
+          color: $primary-color;
+          margin: 1rem 0 0 0;
+          text-align: center;
+          font-weight: 700;
+        }
+      }
+
+      // ---- INFO BOX ----
+      .info-box {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin-top: 1.5rem;
+        border-top: 2px solid $border-light;
+        padding-top: 1.5rem;
+
+        h1 {
+          font-family: $font-primary;
+          font-size: 0.95rem;
+          color: $light-text;
+          margin: 0.5rem 0;
+          text-align: center;
+          font-weight: 500;
+        }
+      }
+    }
+
+    // ================== RIGHT CARD - FORM ==================
+    .caja-rigth {
+      width: 65%;
+      background: $white;
+      border-radius: 12px;
+      padding: 2rem;
+      @include shadow-medium;
+      animation: scaleIn 0.6s ease-out 0.1s both;
+
+      @media (max-width: 768px) {
+        width: 100%;
+      }
+
+      // ---- FORM SECTION ----
+      .form-box {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+
+        // ---- FORM INPUTS ----
+        .formulario {
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+
+          .input-group {
+            position: relative;
+
+            &__input {
+              width: 100%;
+              padding: 0.9rem 1rem;
+              font-family: $font-primary;
+              font-size: 1rem;
+              color: $dark-text;
+              border: 2px solid $border-light;
+              border-radius: 8px;
+              background: $light-bg;
+              outline: none;
+              @include transition(all, 0.3s);
+
+              &:focus {
+                border-color: $secondary-color;
+                background: $white;
+                @include shadow-soft;
+              }
+
+              &:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+              }
+            }
+
+            &__label {
+              position: absolute;
+              top: 0;
+              left: 10px;
+              translate: 0 -14px;
+              padding: 0 5px;
+              background: $white;
+              color: $secondary-color;
+              font-family: $font-title;
+              font-size: 0.85rem;
+              font-weight: 600;
+              pointer-events: none;
+              @include transition(all, 0.3s);
+            }
+
+            &__input:focus + &__label,
+            &__input:valid + &__label {
+              color: $secondary-color;
+            }
+          }
+        }
+
+        // ---- BUTTONS ----
+        .buttons {
+          display: flex;
+          gap: 1rem;
+          justify-content: flex-end;
+          margin-top: 1rem;
+          padding-top: 1.5rem;
+          border-top: 2px solid $border-light;
+
+          @media (max-width: 480px) {
+            flex-direction: column;
+          }
+
+          span {
+            font-family: $font-title;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: $dark-text;
+          }
+
+          button {
+            padding: 0.9rem 1.8rem;
+            border: none;
+            border-radius: 8px;
+            font-family: $font-title;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            @include transition(all, 0.3s);
+            @include shadow-soft;
+
+            &:hover {
+              transform: translateY(-2px);
+              @include shadow-medium;
+            }
+
+            &:active {
+              transform: scale(0.98);
+            }
+
+            &.upload {
+              background: linear-gradient(135deg, $secondary-color, $accent-color);
+              color: $white;
+
+              &:hover {
+                background: linear-gradient(135deg, $accent-color, $secondary-color);
+              }
+            }
+
+            &.delete {
+              background: $light-bg;
+              color: $light-text;
+
+              &:hover {
+                background: $border-light;
+                color: $dark-text;
+              }
+            }
+          }
+
+          @media (max-width: 480px) {
+            button {
+              width: 100%;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// ==================== RESPONSIVE ADJUSTMENTS ====================
+@media (max-width: 768px) {
+  .contenedor {
+    padding-bottom: 2rem;
 
     .edit-box {
-        display: flex;
-        flex-direction: row;
-        position: relative;
-        top: -4rem;
-
-        @media (max-width:768px) {
-            width: 100%;
-            flex-direction: column;
-            top: -3rem;
-        }
-
-        .caja-left {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            width: 40%;
-            border: 1px solid $backGround;
-            background: #fff;
-            margin-inline: 2rem;
-
-            @media (max-width:768px) {
-                width: 90%;
-                margin: auto;
-            }
-
-            .photo {
-                display: flex;
-                flex-direction: column;
-                justify-content: start;
-                align-items: center;
-                width: 100%;
-
-
-                .preview-change {
-                    width: 2rem;
-                    height: 2rem;
-                    font-size: 1.8rem;
-                    position: relative;
-                    top: 12rem;
-                    left: 4.5rem;
-                    border: 2px solid $backGround;
-                    border-radius: 50%;
-                    padding: 0.5rem;
-                    background: #fff;
-                    cursor: pointer;
-                    transition: all 0.3s ease-in-out;
-
-                    .icon {
-
-                        cursor: pointer;
-                        color: $backGround;
-                        transition: all 0.3s ease-in-out;
-                    }
-
-                    &:hover {
-                        border: 2px solid $butonColor;
-
-                        .icon {
-                            color: $titulos;
-                        }
-                    }
-                }
-
-
-                .preview-img,
-                .preview-undifined {
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: center;
-                    border: 2px dotted $backGround;
-                    width: 12rem;
-                    height: 12rem;
-                    border-radius: 50%;
-                    background-color: #fff;
-                    color: $backGround;
-
-                    img {
-                        width: 12rem;
-                        height: 12rem;
-                        border-radius: 50%;
-                        text-align: center;
-                        object-fit: cover;
-                        font-size: 3em;
-                    }
-                }
-            }
-
-            .info-box {
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-
-                h1 {
-                    width: 100%;
-                    padding: 1rem 1.5rem;
-                    margin: 0px;
-                    border-top: 1px solid $backGround;
-                    border-bottom: 1px solid $backGround;
-                    font-family: $titulo;
-                    font-size: 1.5rem;
-                }
-
-                @media (max-width:768px) {
-                    width: 90%;
-                    padding: 0px;
-
-                    h1 {
-                        width: 100%;
-                        padding: 1rem;
-                    }
-                }
-            }
-        }
-
-        //? rigth box \\
-        .caja-rigth {
-            width: 50%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border: 1px solid $backGround;
-
-            @media (max-width:768px) {
-                width: 90%;
-                margin: auto;
-                padding: auto;
-                justify-content: center;
-                align-items: center;
-            }
-
-            .form-box {
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-
-                .formulario {
-                    display: flex;
-                    flex-direction: column;
-                    justify-content: center;
-                    align-items: center;
-                    gap: 10px;
-                    background-color: #fff;
-                    padding: 3rem;
-                    gap: 30px;
-
-                    .input-group {
-                        position: relative;
-
-                        #username {
-                            background-color: $backGround;
-                        }
-                    }
-
-                    .input-group__input {
-                        width: 100%;
-                        font: inherit;
-                        color: #000;
-                        padding: 10px;
-                        border: none;
-                        border-radius: 4px;
-                        outline: 2px solid #4d5052;
-                        background-color: transparent;
-                        transition: outline-color 500ms;
-                        font-family: $titulo;
-                    }
-
-                    .input-group__input:is(:focus, :valid) {
-                        outline-color: $butonColor;
-                    }
-
-                    .input-group__label {
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        translate: 10px 10px;
-                        color: #000;
-                        transition: translate 500ms, scale 500ms;
-                    }
-
-                    .input-group__input:focus+.input-group__label,
-                    .input-group__input:valid+.input-group__label {
-                        padding-inline: 5px;
-                        translate: 10px -14px;
-                        scale: 0.8;
-                        background-color: #000;
-                        color: #fff;
-                        font-family: $parrafo;
-                        font-weight: bold;
-                        font-size: medium;
-                        padding: 3px;
-                        border-radius: 5px;
-                    }
-                }
-            }
-
-            .buttons {
-                display: flex;
-                flex-direction: column;
-                justify-content: end;
-                align-items: end;
-                width: 100%;
-                font-size: 1.5rem;
-                font-family: $titulo;
-
-                span {
-                    width: 100%;
-                    padding: 1rem 0px;
-                    font-weight: bold;
-                    text-align: center;
-                }
-
-                .upload {
-                    background-color: $butonColor;
-                    color: #fff;
-                    transition: 0.3s ease-in-out;
-
-                    &:hover {
-                        background-color: #03345c;
-                        color: $backGround;
-                    }
-                }
-
-                .delete {
-                    background-color: $backGround;
-                    color: $butonColor;
-                    border-top: 1px solid #fff;
-                    transition: 0.3s ease-in-out;
-
-                    &:hover {
-                        background-color: #858788;
-                        color: #fff;
-                    }
-                }
-            }
-        }
+      .caja-left,
+      .caja-rigth {
+        padding: 1.5rem;
+      }
     }
+  }
+}
 
+@media (max-width: 480px) {
+  .contenedor {
+    .edit-box {
+      .caja-left {
+        width: 100%;
+
+        .photo {
+          .preview-img,
+          .preview-undifined {
+            width: 120px;
+            height: 120px;
+
+            svg {
+              width: 50px;
+              height: 50px;
+            }
+          }
+
+          h1 {
+            font-size: 1.3rem;
+          }
+        }
+      }
+
+      .caja-rigth {
+        width: 100%;
+        padding: 1rem;
+
+        .formulario {
+          gap: 1.2rem;
+        }
+      }
+    }
+  }
 }

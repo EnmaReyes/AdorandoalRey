@@ -1,5 +1,3 @@
-import { faShare } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -19,13 +17,11 @@ import {
 import "./Share.scss";
 import { FRONT_URL } from "../config";
 
-
 const URL = FRONT_URL;
 
 const Share = ({ post }) => {
   const location = useLocation();
   const url = `${URL}${location.pathname}`;
-  const [share, setShare] = useState(false);
 
   const sharePlatforms = [
     { component: FacebookShareButton, icon: FacebookIcon, name: "Facebook" },
@@ -38,10 +34,6 @@ const Share = ({ post }) => {
 
   return (
     <div className="custom-select-share">
-      <button className="dropselector-share" onClick={() => setShare(!share)}>
-        <FontAwesomeIcon className={!share ? "icon" : "share"} icon={faShare} />
-      </button>
-      {share && (
         <ul className="dropdown-menu-share">
           {sharePlatforms.map(
             ({ component: ShareButton, icon: ShareIcon, name }, index) => (
@@ -54,10 +46,9 @@ const Share = ({ post }) => {
                   <ShareIcon className="iconShare" />
                 </ShareButton>
               </li>
-            )
+            ),
           )}
         </ul>
-      )}
     </div>
   );
 };

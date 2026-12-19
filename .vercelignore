@@ -1,0 +1,8 @@
+.agents
+.vite
+.vscode
+api
+AGENTS.md
+skills-lock.json
+cliente/node_modules
+cliente/dist

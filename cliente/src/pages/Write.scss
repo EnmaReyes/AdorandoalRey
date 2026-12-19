@@ -1,5 +1,19 @@
 /* ========= WRITE PAGE STYLE — PRO LEVEL ========= */
 
+// ==================== MIXINS ====================
+@mixin transition($property: all, $duration: 0.25s) {
+  transition: $property $duration cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@mixin shadow-soft {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+@mixin shadow-medium {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+// ==================== MAIN WRITE CONTAINER ====================
 .write {
   min-height: 100vh;
   background: #0f172a;
@@ -155,42 +169,93 @@
             gap: 0.8rem;
 
             input {
-              width: 100%;
+              flex: 1;
               padding: 0.7rem 1rem;
               border-radius: 0.6rem;
               border: 1px solid rgba(255, 255, 255, 0.15);
               background: #0f172a;
               color: #e2e8f0;
-              transition: all 0.25s ease;
+              font-family: inherit;
+              @include transition(all, 0.25s);
 
               &:focus {
                 border-color: #14b8a6;
                 box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
+                background: rgba(20, 184, 166, 0.05);
+              }
+
+              &::placeholder {
+                color: rgba(226, 232, 240, 0.5);
               }
             }
 
+            svg {
+              opacity: 0.9;
+              width: 36px;
+              height: 36px;
+              flex-shrink: 0;
+              @include transition(all, 0.3s);
+              
+              &:hover {
+                opacity: 1;
+                transform: scale(1.1);
+              }
+            }
 
-
-            svg,
             img {
               opacity: 0.85;
               width: 32px;
+              height: 32px;
+              flex-shrink: 0;
+              @include transition(all, 0.3s);
+
+              &:hover {
+                opacity: 1;
+              }
             }
           }
 
           .spotify {
-            color: green;
+            color: #1db954;
+
+            svg {
+              filter: drop-shadow(0 0 8px rgba(29, 185, 84, 0.3));
+            }
+
+            &:hover svg {
+              filter: drop-shadow(0 0 12px rgba(29, 185, 84, 0.6));
+            }
           }
 
           .youtobe {
             color: #e00;
+
+            svg {
+              filter: drop-shadow(0 0 8px rgba(224, 0, 0, 0.3));
+            }
+
+            &:hover svg {
+              filter: drop-shadow(0 0 12px rgba(224, 0, 0, 0.6));
+            }
+          }
+
+          .podimo {
+            color: #794cf8;
+
+            img {
+              filter: drop-shadow(0 0 8px rgba(121, 76, 248, 0.3));
+            }
+
+            &:hover img {
+              filter: drop-shadow(0 0 12px rgba(121, 76, 248, 0.6));
+            }
           }
 
           .date input {
             max-width: 200px;
             padding: 0.7rem;
             cursor: pointer;
-            margin-left: 3.5rem;
+            margin-left: auto;
           }
         }
 
